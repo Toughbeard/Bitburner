@@ -1,0 +1,56 @@
+[
+// BitNode order you want to pursue.  This is the order the scripts will use to progress through automation.  
+// The order will change the way how challenging the game is and should be tailored to your liking and/or needs.
+// Config-Log.txt keeps the checks for this file.  Main information and errors will be displayed in this Log file.  
+// Other scripts have their dedicated logs.
+
+  { "id": "BN1.1", "bn": 1, "tier": 1, "description": "Source Genesis (SF1 tier 1): unlocks Source-File 1 multipliers for player stats, reputation, and money." },
+  { "id": "BN1.2", "bn": 1, "tier": 2, "description": "Source Genesis (SF1 tier 2): upgrades Source-File 1 multipliers." },
+  { "id": "BN1.3", "bn": 1, "tier": 3, "description": "Source Genesis (SF1 tier 3, max): caps Source-File 1 multipliers." },
+  { "id": "BN3.1", "bn": 3, "tier": 1, "description": "Corporatocracy (SF3 tier 1): unlocks Corporations in other BitNodes and boosts charisma and company salary by +8%." },
+  { "id": "BN2.1", "bn": 2, "tier": 1, "description": "Rise of the Underworld (SF2 tier 1): unlocks gangs in other BitNodes and boosts crime bonuses." },
+  { "id": "BN5.1", "bn": 5, "tier": 1, "description": "Artificial Intelligence (SF5 tier 1): unlocks Intelligence, BitNode multiplier access, and hacking bonuses." },
+  { "id": "BN5.2", "bn": 5, "tier": 2, "description": "Artificial Intelligence (SF5 tier 2): upgrades Source-File 5 hacking bonuses." },
+  { "id": "BN3.2", "bn": 3, "tier": 2, "description": "Corporatocracy (SF3 tier 2): boosts charisma and company salary by +12%." },
+  { "id": "BN3.3", "bn": 3, "tier": 3, "description": "Corporatocracy (SF3 tier 3, max): caps charisma and company salary bonus at +14%." },
+  { "id": "BN2.2", "bn": 2, "tier": 2, "description": "Rise of the Underworld (SF2 tier 2): upgrades Source-File 2 crime bonuses." },
+  { "id": "BN2.3", "bn": 2, "tier": 3, "description": "Rise of the Underworld (SF2 tier 3, max): caps Source-File 2 crime bonuses." },
+  { "id": "BN4.1", "bn": 4, "tier": 1, "description": "The Singularity (SF4 tier 1): unlocks Singularity Netscript API functions." },
+  { "id": "BN4.2", "bn": 4, "tier": 2, "description": "The Singularity (SF4 tier 2): reduces Singularity API RAM costs." },
+  { "id": "BN4.3", "bn": 4, "tier": 3, "description": "The Singularity (SF4 tier 3, max): minimizes Singularity API RAM costs." },
+  { "id": "BN5.3", "bn": 5, "tier": 3, "description": "Artificial Intelligence (SF5 tier 3, max): caps Source-File 5 hacking bonuses." },
+  { "id": "BN12.1", "bn": 12, "tier": 1, "description": "The Recursion (SF12 tier 1): grants multiplicative scaling bonuses (no tier cap)." },
+  { "id": "BN12.2", "bn": 12, "tier": 2, "description": "The Recursion (SF12 tier 2): stacks multiplicative Source-File 12 bonuses." },
+  { "id": "BN12.3", "bn": 12, "tier": 3, "description": "The Recursion (SF12 tier 3): stacks multiplicative Source-File 12 bonuses." },  
+  { "id": "BN6.1", "bn": 6, "tier": 1, "description": "Bladeburners (SF6 tier 1): unlocks Bladeburner division and boosts combat stat level and XP gain." },
+  { "id": "BN6.2", "bn": 6, "tier": 2, "description": "Bladeburners (SF6 tier 2): upgrades Source-File 6 combat stat level and XP gain." },
+  { "id": "BN6.3", "bn": 6, "tier": 3, "description": "Bladeburners (SF6 tier 3, max): caps Source-File 6 combat stat level and XP gain." },
+  { "id": "BN7.1", "bn": 7, "tier": 1, "description": "Bladeburners 2079 (SF7 tier 1): unlocks Bladeburner Netscript API and boosts Bladeburner stats." },
+  { "id": "BN7.2", "bn": 7, "tier": 2, "description": "Bladeburners 2079 (SF7 tier 2): upgrades Source-File 7 Bladeburner bonuses." },
+  { "id": "BN7.3", "bn": 7, "tier": 3, "description": "Bladeburners 2079 (SF7 tier 3, max): caps Source-File 7 Bladeburner bonuses." },
+  { "id": "BN8.1", "bn": 8, "tier": 1, "description": "Ghost of Wall Street (SF8 tier 1): unlocks permanent WSE account and TIX API access." },
+  { "id": "BN8.2", "bn": 8, "tier": 2, "description": "Ghost of Wall Street (SF8 tier 2): unlocks permanent 4S Market Data access." },
+  { "id": "BN8.3", "bn": 8, "tier": 3, "description": "Ghost of Wall Street (SF8 tier 3, max): unlocks permanent 4S Market Data TIX API access." },
+  { "id": "BN9.1", "bn": 9, "tier": 1, "description": "Hacktocracy (SF9 tier 1): unlocks Hacknet Servers in other BitNodes and Hacknet bonuses." },
+  { "id": "BN9.2", "bn": 9, "tier": 2, "description": "Hacktocracy (SF9 tier 2): upgrades Source-File 9 Hacknet bonuses." },
+  { "id": "BN9.3", "bn": 9, "tier": 3, "description": "Hacktocracy (SF9 tier 3, max): caps Source-File 9 Hacknet bonuses and starting home setup." },
+  { "id": "BN10.1", "bn": 10, "tier": 1, "description": "Digital Carbon (SF10 tier 1): unlocks Sleeve technology and initial duplicate sleeves." },
+  { "id": "BN10.2", "bn": 10, "tier": 2, "description": "Digital Carbon (SF10 tier 2): grants an additional duplicate sleeve." },
+  { "id": "BN10.3", "bn": 10, "tier": 3, "description": "Digital Carbon (SF10 tier 3, max): grants an additional duplicate sleeve." },
+  { "id": "BN12.1", "bn": 12, "tier": 1, "description": "The Recursion (SF12 tier 1): grants multiplicative scaling bonuses (no tier cap)." },
+  { "id": "BN12.2", "bn": 12, "tier": 2, "description": "The Recursion (SF12 tier 2): stacks multiplicative Source-File 12 bonuses." },
+  { "id": "BN12.3", "bn": 12, "tier": 3, "description": "The Recursion (SF12 tier 3): stacks multiplicative Source-File 12 bonuses." },
+  { "id": "BN11.1", "bn": 11, "tier": 1, "description": "The Big Crash (SF11 tier 1): lowers augmentation cost scaling and boosts company salary and reputation." },
+  { "id": "BN11.2", "bn": 11, "tier": 2, "description": "The Big Crash (SF11 tier 2): further lowers augmentation cost scaling and boosts company gains." },
+  { "id": "BN11.3", "bn": 11, "tier": 3, "description": "The Big Crash (SF11 tier 3, max): caps Source-File 11 augmentation cost and company bonuses." }
+  
+//trader settings
+
+Phase 1 KEEP = 5e7, Phase switch = 150
+Phase 2 Keep = 1e9, Phase switch = 500  
+Phase 3 KEEP = 20e9, Phase switch = 1000
+Phase 4 KEEp = 80e9, Phase switch = 2000
+Phase 5 KEEP = 1e12, Phase switch = 3000
+
+
+]
