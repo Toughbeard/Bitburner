@@ -1,10 +1,16 @@
 import { checklist } from "todo.js"
+import { loadConfig, reloadConfig, currentPhase, cloudCap } from "config.js"
+import { trackPhase, ensureTrader } from "common.js"
 
-// 2.js - Bitburner v3.0.2 MID GAME with Formulas.exe (baseline v1.0, 2026-12-13)
-// Needs on home: w.js, g.js, h.js, todo.js, Formulas.exe. Creates share.js by itself.
-// usage: kill 1.js, then run 2.js
+// phase2.js - Bitburner v3.0.2 MID GAME with Formulas.exe (v1.1, 2026-12-15; baseline v1.0 was 2026-12-13)
+// Needs on home: w.js, g.js, h.js, todo.js, config.js, common.js, Config.json, Formulas.exe. Creates share.js by itself.
+// Hacknet is no longer handled here: use hacknet.js.
+// New in v1.1: logs to phase2-log.txt (v1.0 wrongly wrote to phase1-log.txt and erased it), cloud size cap
+// from Config.json, phase time log, and trader.js is started as soon as all stock items are bought.
+// usage: run phase2.js   (or run start.js, which stops phase1.js and starts this one when your phase needs it)
 
 const W = "w.js", G = "g.js", H = "h.js", SH = "share.js"
+const LOG = "phase2-log.txt"    // own log file, so it never overwrites phase1-log.txt
 const MAX_STEAL = 0.25      // max fraction of a target's money stolen per hack round
 const HOME_HACK = 0.2       // share of free home RAM allowed for hack/grow/weaken
 const HOME_SHARE = 0.8      // share of remaining home RAM given to share()
@@ -16,26 +22,30 @@ const ALLOC = 0.0           // share of cash spent in each purchase round
 const GROWTH = 1.5          // wait until money is this many times the recorded value
 const MIN_CASH = 1e9        // purchases never take cash below this
 const MIN_RAM = 8           // smallest cloud server worth buying
-const SELL = "Sell for Money"
 
 export async function main(ns) {
   ns.disableLog("ALL")
-    ns.write("phase1-log.txt", "", "w")
+  ns.write(LOG, "", "w")
   const log = m => {
     ns.tprint(m)
-    ns.write("phase1-log.txt", `[${new Date().toLocaleTimeString()}] ${m}\n`, "a")
+    ns.write(LOG, `[${new Date().toLocaleTimeString()}] ${m}\n`, "a")
   }
   const fmt = n => ns.format.number(n)
 
   for (const f of [W, G, H])
     if (!ns.fileExists(f, "home")) return log("missing " + f + " on home")
-  if (!ns.fileExists("Formulas.exe", "home")) return log("Formulas.exe is required for 2.js")
+  if (!ns.fileExists("Formulas.exe", "home")) return log("Formulas.exe is required for phase2.js")
+
+  let cfg // settings from Config.json, reloaded every cycle so edits apply while the script runs
+  try { cfg = loadConfig(ns) } catch (e) { return log("config problem: " + e.message) }
 
   ns.write(SH, "export async function main(ns) {\n  for (;;) await ns.share()\n}\n", "w")
 
   const C = ns.cloud
   const F = ns.formulas.hacking
   const names = () => C.getServerNames()
+  // largest cloud server we may buy or upgrade to right now: the game limit or the phase cap, whichever is smaller
+  const capNow = () => Math.min(C.getRamLimit(), cloudCap(ns, cfg, currentPhase(cfg, ns.getHackingLevel())))
   const has = f => ns.fileExists(f, "home")
   const progs = ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe"]
   const portLevel = () => progs.filter(has).length
@@ -65,19 +75,9 @@ export async function main(ns) {
     return near.length ? near : ok.sort((a, b) => diff(a) - diff(b)).slice(0, 1)
   }
 
-  // hashes from existing hacknet nodes -> money
-  const sellHashes = () => {
-    if (ALLOC <= 0) return
-    const hn = ns.hacknet
-    if (hn.numNodes() === 0) return
-    let n = Math.floor(hn.numHashes() / hn.hashCost(SELL))
-    while (n > 0 && hn.hashCost(SELL, n) > hn.numHashes()) n--
-    if (n > 0 && hn.spendHashes(SELL, "", n)) ns.print(`sold hashes for $${fmt(n * 1e6)}`)
-  }
-
-  // cloud servers: buy up to the limit, then upgrade the smallest one, no size caps
+  // cloud servers: buy up to the limit, then upgrade the smallest one, both up to the phase cap (none from phase 3 on)
   const manageServers = budget => {
-    const limit = C.getServerLimit(), max = C.getRamLimit()
+    const limit = C.getServerLimit(), max = capNow()
     for (let guard = 0; guard < 30; guard++) {
       const owned = names()
       if (owned.length < limit) {
@@ -233,10 +233,18 @@ export async function main(ns) {
     for (const l of lines) log(l)
   }
 
+  // housekeeping every cycle: reload the config, keep the phase clock running, keep the trader running
+  let lastTrader = ""
+  const housekeeping = () => {
+    cfg = reloadConfig(ns, cfg)                  // pick up edits to Config.json
+    trackPhase(ns, cfg)                          // logs the old phase when the phase changes
+    const status = ensureTrader(ns, cfg)         // starts trader.js once all stock items are bought
+    if (status !== lastTrader) { lastTrader = status; log("trader: " + status) } // print only when it changes
+  }
+
   // money gate: record cash, spend up to ALLOC of it (never below MIN_CASH), wait for GROWTH x
   let nextAt = 0
   const spend = () => {
-    sellHashes()
     const cash = money()
     if (cash <= MIN_CASH) return ns.print(`saving: $${fmt(cash)} is at or below the minimum`)
     if (cash < nextAt) return ns.print(`saving: $${fmt(cash)} / $${fmt(nextAt)}`)
@@ -247,13 +255,15 @@ export async function main(ns) {
     log(`next purchase round at $${fmt(nextAt)}`)
   }
 
-  // main loop: checklist -> money check -> change check -> redeploy
+  // main loop: housekeeping -> checklist -> money check -> change check -> redeploy
+  housekeeping()
   todo()
   spend()
   deploy()
   let last = snapshot()
   for (;;) {
     await ns.sleep(CHECK_MS)
+    housekeeping()
     todo()
     spend()
     const now = snapshot()

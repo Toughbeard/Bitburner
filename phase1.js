@@ -1,8 +1,13 @@
 import { checklist } from "todo.js"
+import { loadConfig, reloadConfig, currentPhase, cloudCap } from "config.js"
+import { trackPhase, ensureTrader } from "common.js"
 
-// 1.js - Bitburner v3.0.2 EARLY GAME (baseline v1.0, 2026-12-13)
-// Needs on home: w.js, g.js, h.js, todo.js. Creates share.js and b.js by itself.
-// usage: run 1.js
+// phase1.js - Bitburner v3.0.2 EARLY GAME (v1.1, 2026-12-15; baseline v1.0 was 2026-12-13)
+// Needs on home: w.js, g.js, h.js, todo.js, config.js, common.js, Config.json. Creates share.js and b.js by itself.
+// Hacknet is no longer handled here: use hacknet.js.
+// New in v1.1: cloud server size caps come from Config.json (phase > cloudMaxRam / cloudCapUntil),
+// the time spent in each phase is logged, and trader.js is started as soon as all stock items are bought.
+// usage: run phase1.js   (or run start.js, which picks the right script for your phase)
 
 const W = "w.js", G = "g.js", H = "h.js", SH = "share.js", B = "b.js"
 const MAX_STEAL = 0.25          // max fraction of a target's money stolen per hack round
@@ -15,17 +20,11 @@ const PAYBACK_LEVEL = 250       // up to this level: easiest-first targets; abov
 const CUTOFF = 0.15             // payback mode: skip targets below this share of the best payback
 const BUY_LEVEL = 100           // start buying cloud servers at this hacking level
 const UPGRADE_LEVEL = 0         // upgrade cloud servers (once all are owned) above this level
-const HACKNET_STOP = 250        // stop buying/upgrading hacknet at this hacking level
 const ALLOC = 0.15              // share of cash spent in each purchase round
 const GROWTH = 1.5              // wait until money is this many times the recorded value
 const MIN_CASH = 5e7            // purchases never take cash below this
 const MIN_RAM = 8               // smallest cloud server worth buying
-const BUY_MAX_RAM = 1024        // new cloud servers are bought at no more than this
-const UPGRADE_MAX_RAM = 2048    // cloud upgrades stop at this size
-const HACKNET_MAX_NODES = 20    // never own more hacknet nodes than this
-const HACKNET_MAX_CORES = 6     // never upgrade a hacknet node past this many cores
-const HACKNET_RETURN = 1.3      // new hacknet nodes only while earnings >= this x total hacknet spending
-const SELL = "Sell for Money"
+// the old BUY_MAX_RAM / UPGRADE_MAX_RAM constants are gone: one cap per phase now lives in Config.json
 
 export async function main(ns) {
   ns.disableLog("ALL")
@@ -38,6 +37,9 @@ export async function main(ns) {
 
   for (const f of [W, G, H])
     if (!ns.fileExists(f, "home")) return log("missing " + f + " on home")
+
+  let cfg // settings from Config.json, reloaded every cycle so edits apply while the script runs
+  try { cfg = loadConfig(ns) } catch (e) { return log("config problem: " + e.message) }
 
   // helper scripts written by this script
   ns.write(SH, "export async function main(ns) {\n  for (;;) await ns.share()\n}\n", "w")
@@ -61,6 +63,8 @@ export async function main(ns) {
 
   const C = ns.cloud                       // v3.0: purchased servers live in ns.cloud
   const names = () => C.getServerNames()
+  // largest cloud server we may buy or upgrade to right now: the game limit or the phase cap, whichever is smaller
+  const capNow = () => Math.min(C.getRamLimit(), cloudCap(ns, cfg, currentPhase(cfg, ns.getHackingLevel())))
   const has = f => ns.fileExists(f, "home")
   const progs = ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe"]
   const portLevel = () => progs.filter(has).length
@@ -90,22 +94,13 @@ export async function main(ns) {
     return near.length ? near : ok.sort((a, b) => diff(a) - diff(b)).slice(0, 1)
   }
 
-  // convert hacknet hashes to money
-  const sellHashes = () => {
-    const hn = ns.hacknet
-    if (hn.numNodes() === 0) return
-    let n = Math.floor(hn.numHashes() / hn.hashCost(SELL))
-    while (n > 0 && hn.hashCost(SELL, n) > hn.numHashes()) n--
-    if (n > 0 && hn.spendHashes(SELL, "", n)) ns.print(`sold hashes for $${fmt(n * 1e6)}`)
-  }
-
-  // cloud servers: buy up to BUY_MAX_RAM, then upgrade the smallest up to UPGRADE_MAX_RAM
+  // cloud servers: buy up to the phase cap, then upgrade the smallest up to the same cap
   const manageServers = budget => {
     const lvl = ns.getHackingLevel()
     if (lvl < BUY_LEVEL) return
     const limit = C.getServerLimit()
-    const buyMax = Math.min(C.getRamLimit(), BUY_MAX_RAM)
-    const upMax = Math.min(C.getRamLimit(), UPGRADE_MAX_RAM)
+    const buyMax = capNow()          // new servers are bought at no more than the cap
+    const upMax = buyMax             // upgrades stop at the same cap
     for (let guard = 0; guard < 30; guard++) {
       const owned = names()
       if (owned.length < limit) {
@@ -133,66 +128,10 @@ export async function main(ns) {
     }
   }
 
-  // cloud is "done" when all servers are bought and at the upgrade cap
+  // cloud is "done" when all servers are bought and at the current cap
   const cloudDone = () => {
-    const o = names(), cap = Math.min(C.getRamLimit(), UPGRADE_MAX_RAM)
+    const o = names(), cap = capNow()
     return o.length >= C.getServerLimit() && o.every(s => ns.getServerMaxRam(s) >= cap)
-  }
-
-  // hacknet accounting since this script started
-  let hnBase = 0, hnSpent = 0
-  for (let i = 0; i < ns.hacknet.numNodes(); i++) hnBase += ns.hacknet.getNodeStats(i).totalProduction
-
-  // hacknet: shortest payback first; hash rate ~ level * 1.07^log2(ram) * (1 + (cores-1)/5);
-  // 1 hash sells for $250k. New nodes only while earnings >= HACKNET_RETURN x spending.
-  const manageHacknet = budget => {
-    const hn = ns.hacknet
-    const perHash = 1e6 / hn.hashCost(SELL)
-    let spent = 0, count = 0, blocked = false
-    for (let guard = 0; guard < 100; guard++) {
-      const stats = []
-      for (let i = 0; i < hn.numNodes(); i++) stats.push(hn.getNodeStats(i))
-      const prod = stats.reduce((a, s) => a + s.production, 0)
-      const earned = (stats.reduce((a, s) => a + s.totalProduction, 0) - hnBase) * perHash
-      const total = hnSpent + spent
-      const nodeOk = total === 0 || earned >= total * HACKNET_RETURN
-
-      // keep enough hash storage so nothing is wasted between cycles
-      if (stats.length && prod * CHECK_MS / 1000 * 1.5 > hn.hashCapacity()) {
-        let c = null
-        stats.forEach((s, i) => {
-          const cost = hn.getCacheUpgradeCost(i, 1)
-          if (isFinite(cost) && cost <= budget && (!c || cost < c.cost)) c = { i, cost }
-        })
-        if (c && hn.upgradeCache(c.i, 1)) { budget -= c.cost; spent += c.cost; count++; continue }
-      }
-
-      let best = null
-      const consider = (cost, gain, act) => {
-        if (!isFinite(cost) || cost > budget || gain <= 0) return
-        const pay = cost / (gain * perHash)       // seconds until the upgrade repays itself
-        if (!best || pay < best.pay) best = { cost, pay, act }
-      }
-      const r = stats[0]
-      const unit = r ? r.production / (r.level * Math.pow(1.07, Math.log2(r.ram)) * (1 + (r.cores - 1) / 5)) : 0.001
-      if (hn.numNodes() < Math.min(hn.maxNumNodes(), HACKNET_MAX_NODES)) {
-        if (nodeOk) consider(hn.getPurchaseNodeCost(), unit, () => hn.purchaseNode() >= 0)
-        else blocked = true
-      }
-      stats.forEach((s, i) => {
-        consider(hn.getLevelUpgradeCost(i, 1), s.production / s.level, () => hn.upgradeLevel(i, 1))
-        consider(hn.getRamUpgradeCost(i, 1), s.production * 0.07, () => hn.upgradeRam(i, 1))
-        if (s.cores < HACKNET_MAX_CORES)
-          consider(hn.getCoreUpgradeCost(i, 1), s.production * 0.2 / (1 + (s.cores - 1) / 5), () => hn.upgradeCore(i, 1))
-      })
-      if (!best || !best.act()) break
-      budget -= best.cost
-      spent += best.cost
-      count++
-    }
-    hnSpent += spent
-    if (count) log(`hacknet: ${count} purchases/upgrades for $${fmt(spent)} (total spent $${fmt(hnSpent)})`)
-    if (blocked) ns.print(`new hacknet nodes paused: earnings below ${HACKNET_RETURN}x of $${fmt(hnSpent)} spent`)
   }
 
   // everything that should trigger a redeploy
@@ -327,34 +266,40 @@ export async function main(ns) {
     for (const l of lines) log(l)
   }
 
+  // housekeeping every cycle: reload the config, keep the phase clock running, keep the trader running
+  let lastTrader = ""
+  const housekeeping = () => {
+    cfg = reloadConfig(ns, cfg)                  // pick up edits to Config.json
+    trackPhase(ns, cfg)                          // logs the old phase when the phase changes
+    const status = ensureTrader(ns, cfg)         // starts trader.js once all stock items are bought
+    if (status !== lastTrader) { lastTrader = status; log("trader: " + status) } // print only when it changes
+  }
+
   // money gate: record cash, spend up to ALLOC of it (never below MIN_CASH), wait for GROWTH x
   let nextAt = 0
   const spend = () => {
-    sellHashes()
     const cash = money()
     if (cash <= MIN_CASH) return ns.print(`saving: $${fmt(cash)} is at or below the $${fmt(MIN_CASH)} minimum`)
     if (cash < nextAt) return ns.print(`saving: $${fmt(cash)} / $${fmt(nextAt)}`)
     const total = Math.min(cash * ALLOC, cash - MIN_CASH)
-    const done = cloudDone()
-    const hacknetOn = done && ns.getHackingLevel() < HACKNET_STOP
-        if (done && !hacknetOn) return ns.print("nothing to buy: cloud is complete and hacknet is stopped, saving cash")
-    const o = names(), cap = Math.min(C.getRamLimit(), UPGRADE_MAX_RAM)
-    log(`purchase round: cash $${fmt(cash)}, budget $${fmt(total)} -> ${hacknetOn ? "hacknet" : "cloud servers"}`)
-    log(`cloud: ${o.length}/${C.getServerLimit()} bought, ${o.filter(s => ns.getServerMaxRam(s) >= cap).length}/${C.getServerLimit()} at ${cap}GB+; hacknet: ` +
-      (hacknetOn ? "active" : done ? `stopped (level ${HACKNET_STOP}+)` : "waiting for the cloud servers"))
-    if (hacknetOn) manageHacknet(total)
-    else manageServers(total)
+    if (cloudDone()) return ns.print("nothing to buy: all cloud servers are bought and at the cap, saving cash")
+    const o = names(), cap = capNow()
+    log(`purchase round: cash $${fmt(cash)}, budget $${fmt(total)} -> cloud servers`)
+    log(`cloud: ${o.length}/${C.getServerLimit()} bought, ${o.filter(s => ns.getServerMaxRam(s) >= cap).length}/${C.getServerLimit()} at ${cap}GB+`)
+    manageServers(total)
     nextAt = cash * GROWTH
     log(`next purchase round at $${fmt(nextAt)}`)
   }
 
-  // main loop: checklist -> money check -> change check -> redeploy
+  // main loop: housekeeping -> checklist -> money check -> change check -> redeploy
+  housekeeping()
   todo()
   spend()
   deploy()
   let last = snapshot()
   for (;;) {
     await ns.sleep(CHECK_MS)
+    housekeeping()
     todo()
     spend()
     const now = snapshot()

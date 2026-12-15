@@ -1,56 +1,162 @@
-[
-// BitNode order you want to pursue.  This is the order the scripts will use to progress through automation.  
-// The order will change the way how challenging the game is and should be tailored to your liking and/or needs.
-// Config-Log.txt keeps the checks for this file.  Main information and errors will be displayed in this Log file.  
-// Other scripts have their dedicated logs.
+{
+  "_readme": [
+    "Config.json v2.1 (2026-12-15), written for Bitburner v3.0.2.",
+    "This is the TOP file: config.js, todo.js, common.js, trader.js, reset.js, start.js, phase1.js and phase2.js read their settings from here. Change numbers here, not in the scripts.",
+    "JSON allows no comments, so keys starting with _ are notes for humans and are ignored by the scripts.",
+    "Big numbers use exponent form: 5e7 = $50 million, 1e9 = $1 billion, 1e12 = $1 trillion.",
+    "Anything marked NEEDS VERIFICATION is not confirmed against the official docs: check it in the game before you trust it."
+  ],
 
-  { "id": "BN1.1", "bn": 1, "tier": 1, "description": "Source Genesis (SF1 tier 1): unlocks Source-File 1 multipliers for player stats, reputation, and money." },
-  { "id": "BN1.2", "bn": 1, "tier": 2, "description": "Source Genesis (SF1 tier 2): upgrades Source-File 1 multipliers." },
-  { "id": "BN1.3", "bn": 1, "tier": 3, "description": "Source Genesis (SF1 tier 3, max): caps Source-File 1 multipliers." },
-  { "id": "BN3.1", "bn": 3, "tier": 1, "description": "Corporatocracy (SF3 tier 1): unlocks Corporations in other BitNodes and boosts charisma and company salary by +8%." },
-  { "id": "BN2.1", "bn": 2, "tier": 1, "description": "Rise of the Underworld (SF2 tier 1): unlocks gangs in other BitNodes and boosts crime bonuses." },
-  { "id": "BN5.1", "bn": 5, "tier": 1, "description": "Artificial Intelligence (SF5 tier 1): unlocks Intelligence, BitNode multiplier access, and hacking bonuses." },
-  { "id": "BN5.2", "bn": 5, "tier": 2, "description": "Artificial Intelligence (SF5 tier 2): upgrades Source-File 5 hacking bonuses." },
-  { "id": "BN3.2", "bn": 3, "tier": 2, "description": "Corporatocracy (SF3 tier 2): boosts charisma and company salary by +12%." },
-  { "id": "BN3.3", "bn": 3, "tier": 3, "description": "Corporatocracy (SF3 tier 3, max): caps charisma and company salary bonus at +14%." },
-  { "id": "BN2.2", "bn": 2, "tier": 2, "description": "Rise of the Underworld (SF2 tier 2): upgrades Source-File 2 crime bonuses." },
-  { "id": "BN2.3", "bn": 2, "tier": 3, "description": "Rise of the Underworld (SF2 tier 3, max): caps Source-File 2 crime bonuses." },
-  { "id": "BN4.1", "bn": 4, "tier": 1, "description": "The Singularity (SF4 tier 1): unlocks Singularity Netscript API functions." },
-  { "id": "BN4.2", "bn": 4, "tier": 2, "description": "The Singularity (SF4 tier 2): reduces Singularity API RAM costs." },
-  { "id": "BN4.3", "bn": 4, "tier": 3, "description": "The Singularity (SF4 tier 3, max): minimizes Singularity API RAM costs." },
-  { "id": "BN5.3", "bn": 5, "tier": 3, "description": "Artificial Intelligence (SF5 tier 3, max): caps Source-File 5 hacking bonuses." },
-  { "id": "BN12.1", "bn": 12, "tier": 1, "description": "The Recursion (SF12 tier 1): grants multiplicative scaling bonuses (no tier cap)." },
-  { "id": "BN12.2", "bn": 12, "tier": 2, "description": "The Recursion (SF12 tier 2): stacks multiplicative Source-File 12 bonuses." },
-  { "id": "BN12.3", "bn": 12, "tier": 3, "description": "The Recursion (SF12 tier 3): stacks multiplicative Source-File 12 bonuses." },  
-  { "id": "BN6.1", "bn": 6, "tier": 1, "description": "Bladeburners (SF6 tier 1): unlocks Bladeburner division and boosts combat stat level and XP gain." },
-  { "id": "BN6.2", "bn": 6, "tier": 2, "description": "Bladeburners (SF6 tier 2): upgrades Source-File 6 combat stat level and XP gain." },
-  { "id": "BN6.3", "bn": 6, "tier": 3, "description": "Bladeburners (SF6 tier 3, max): caps Source-File 6 combat stat level and XP gain." },
-  { "id": "BN7.1", "bn": 7, "tier": 1, "description": "Bladeburners 2079 (SF7 tier 1): unlocks Bladeburner Netscript API and boosts Bladeburner stats." },
-  { "id": "BN7.2", "bn": 7, "tier": 2, "description": "Bladeburners 2079 (SF7 tier 2): upgrades Source-File 7 Bladeburner bonuses." },
-  { "id": "BN7.3", "bn": 7, "tier": 3, "description": "Bladeburners 2079 (SF7 tier 3, max): caps Source-File 7 Bladeburner bonuses." },
-  { "id": "BN8.1", "bn": 8, "tier": 1, "description": "Ghost of Wall Street (SF8 tier 1): unlocks permanent WSE account and TIX API access." },
-  { "id": "BN8.2", "bn": 8, "tier": 2, "description": "Ghost of Wall Street (SF8 tier 2): unlocks permanent 4S Market Data access." },
-  { "id": "BN8.3", "bn": 8, "tier": 3, "description": "Ghost of Wall Street (SF8 tier 3, max): unlocks permanent 4S Market Data TIX API access." },
-  { "id": "BN9.1", "bn": 9, "tier": 1, "description": "Hacktocracy (SF9 tier 1): unlocks Hacknet Servers in other BitNodes and Hacknet bonuses." },
-  { "id": "BN9.2", "bn": 9, "tier": 2, "description": "Hacktocracy (SF9 tier 2): upgrades Source-File 9 Hacknet bonuses." },
-  { "id": "BN9.3", "bn": 9, "tier": 3, "description": "Hacktocracy (SF9 tier 3, max): caps Source-File 9 Hacknet bonuses and starting home setup." },
-  { "id": "BN10.1", "bn": 10, "tier": 1, "description": "Digital Carbon (SF10 tier 1): unlocks Sleeve technology and initial duplicate sleeves." },
-  { "id": "BN10.2", "bn": 10, "tier": 2, "description": "Digital Carbon (SF10 tier 2): grants an additional duplicate sleeve." },
-  { "id": "BN10.3", "bn": 10, "tier": 3, "description": "Digital Carbon (SF10 tier 3, max): grants an additional duplicate sleeve." },
-  { "id": "BN12.1", "bn": 12, "tier": 1, "description": "The Recursion (SF12 tier 1): grants multiplicative scaling bonuses (no tier cap)." },
-  { "id": "BN12.2", "bn": 12, "tier": 2, "description": "The Recursion (SF12 tier 2): stacks multiplicative Source-File 12 bonuses." },
-  { "id": "BN12.3", "bn": 12, "tier": 3, "description": "The Recursion (SF12 tier 3): stacks multiplicative Source-File 12 bonuses." },
-  { "id": "BN11.1", "bn": 11, "tier": 1, "description": "The Big Crash (SF11 tier 1): lowers augmentation cost scaling and boosts company salary and reputation." },
-  { "id": "BN11.2", "bn": 11, "tier": 2, "description": "The Big Crash (SF11 tier 2): further lowers augmentation cost scaling and boosts company gains." },
-  { "id": "BN11.3", "bn": 11, "tier": 3, "description": "The Big Crash (SF11 tier 3, max): caps Source-File 11 augmentation cost and company bonuses." }
-  
-//trader settings
+  "_needsVerification": [
+    "programs table, TOR cost and stock item costs: from memory, NOT checked against the wiki.",
+    "bitnodes section: checked on 2026-12-15 against the public readthedocs Source-File pages, which may be older than v3.0.2. Lines with their own NEEDS VERIFICATION note are the ones where pages disagree.",
+    "hacknet.js: achievementNodes is a placeholder, the achievement requirement was not found in the docs.",
+    "reset.js: the exact v3.0.2 signature of ns.singularity.destroyW0r1dD43m0n(nextBN, callbackScript) was only seen on a community page, not the official docs."
+  ],
 
-Phase 1 KEEP = 5e7, Phase switch = 150
-Phase 2 Keep = 1e9, Phase switch = 500  
-Phase 3 KEEP = 20e9, Phase switch = 1000
-Phase 4 KEEp = 80e9, Phase switch = 2000
-Phase 5 KEEP = 1e12, Phase switch = 3000
+  "startScript": "start.js",
 
+  "files": {
+    "_help": "Where the phase time tracking is stored. phaseLog is the human readable log, phaseState remembers when the current phase began.",
+    "phaseLog": "phase-time-log.txt",
+    "phaseState": "phase-state.txt"
+  },
 
-]
+  "phases": [
+    {
+      "_help": "A phase applies while your hacking level is BELOW untilLevel; at untilLevel the next phase starts. The last phase stays forever. untilLevel must rise from phase to phase. keep = cash the trader never invests (optional, see trader.defaultKeep). cloudMaxRam = largest cloud server to buy or upgrade to (0 = no cap). cloudCapUntil = the cap stops once this file is on home (empty = cap always applies).",
+      "name": "Early game",
+      "untilLevel": 150,
+      "keep": 5e7,
+      "cloudMaxRam": 64,
+      "cloudCapUntil": "",
+      "script": "phase1.js",
+      "needs": [],
+      "needsSourceFile": null,
+      "goal": "Earn your first money with hack/grow/weaken and buy the TOR router and the first port programs."
+    },
+    {
+      "name": "Expansion",
+      "untilLevel": 500,
+      "keep": 1e9,
+      "cloudMaxRam": 512,
+      "cloudCapUntil": "Formulas.exe",
+      "script": "phase1.js",
+      "needs": [],
+      "needsSourceFile": null,
+      "goal": "Buy cloud servers (512GB at most until you own Formulas.exe), finish the port programs, install your first augmentations."
+    },
+    {
+      "name": "Mid game",
+      "untilLevel": 1000,
+      "keep": 20e9,
+      "cloudMaxRam": 2048,
+      "cloudCapUntil": "",
+      "script": "phase2.js",
+      "needs": ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe", "Formulas.exe"],
+      "needsSourceFile": null,
+      "goal": "Use Formulas.exe for exact planning and buy the four stock market items so trader.js can run."
+    },
+    {
+      "name": "Late game",
+      "untilLevel": 2000,
+      "keep": 80e9,
+      "cloudMaxRam": 0,
+      "cloudCapUntil": "",
+      "script": "phase2.js",
+      "needs": ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe", "Formulas.exe"],
+      "needsSourceFile": null,
+      "goal": "Let the trader compound your money and buy the remaining augmentations from your factions."
+    },
+    {
+      "name": "End game",
+      "untilLevel": 3000,
+      "keep": 1e12,
+      "cloudMaxRam": 0,
+      "cloudCapUntil": "",
+      "script": "phase3.js",
+      "needs": ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe", "Formulas.exe"],
+      "needsSourceFile": 4,
+      "goal": "Automate with the Singularity functions (Source-File 4) and move on to the next BitNode."
+    }
+  ],
+
+  "trader": {
+    "_help": "Settings for trader.js, re-read every tick. Cash kept uninvested is chosen in this order: keepOverride (a number, your manual setting; null switches it off), then the current phase's keep, then defaultKeep. autoStart lets every phase script and start.js launch trader.js once all four stock items are bought.",
+    "autoStart": true,
+    "keepOverride": null,
+    "defaultKeep": 20e9,
+    "maxShare": 0.25,
+    "minTrade": 5e8,
+    "buyAt": 0.6,
+    "sellBelow": 0.5,
+    "tickMs": 6000,
+    "reportTicks": 50
+  },
+
+  "hacknet": {
+    "_help": "Settings for hacknet.js (-u upgrade, -a achievement, -au both, -elonmusk buy everything). alloc = share of cash spent per cycle in -u / -au. minCash = cash that is never spent. maxNodes = server limit used by -u (and by the buy-all modes if the game has no limit). maxCores = core cap in -u / -au. returnRatio = -u buys a new server only while earnings >= this x spending. checkMs = pause between cycles. achievementNodes = how many servers -a buys (null = all the game allows).",
+    "_needsVerification": "achievementNodes: I could not find what the hacknet achievement requires in the docs, so null (buy all) is a placeholder.",
+    "alloc": 0.15,
+    "minCash": 5e7,
+    "maxNodes": 20,
+    "maxCores": 6,
+    "returnRatio": 1.3,
+    "checkMs": 20000,
+    "achievementNodes": null
+  },
+
+  "tor": {
+    "cost": 200000,
+    "where": "Sector-12 > Alpha Enterprises"
+  },
+
+  "programs": [
+    { "file": "BruteSSH.exe",       "price": 500000,     "createLevel": 50,  "augmentation": "CashRoot Starter Kit" },
+    { "file": "FTPCrack.exe",       "price": 1500000,    "createLevel": 100, "augmentation": "BitRunners Neurolink" },
+    { "file": "relaySMTP.exe",      "price": 5000000,    "createLevel": 250, "augmentation": "BitRunners Neurolink" },
+    { "file": "HTTPWorm.exe",       "price": 30000000,   "createLevel": 500, "augmentation": "" },
+    { "file": "SQLInject.exe",      "price": 250000000,  "createLevel": 750, "augmentation": "" },
+    { "file": "AutoLink.exe",       "price": 1000000,    "createLevel": 25,  "augmentation": "" },
+    { "file": "DeepscanV1.exe",     "price": 500000,     "createLevel": 75,  "augmentation": "" },
+    { "file": "DeepscanV2.exe",     "price": 25000000,   "createLevel": 400, "augmentation": "" },
+    { "file": "ServerProfiler.exe", "price": 500000,     "createLevel": 75,  "augmentation": "" },
+    { "file": "Formulas.exe",       "price": 5000000000, "createLevel": 0,   "augmentation": "" }
+  ],
+
+  "stock": [
+    { "key": "wse",    "name": "WSE account",            "cost": 200000000,   "where": "City > World Stock Exchange (Aevum)" },
+    { "key": "tix",    "name": "TIX API access",         "cost": 5000000000,  "where": "City > World Stock Exchange (Aevum)" },
+    { "key": "4s",     "name": "4S Market Data",         "cost": 1000000000,  "where": "City > World Stock Exchange (Aevum)" },
+    { "key": "4sTix",  "name": "4S Market Data TIX API", "cost": 25000000000, "where": "City > World Stock Exchange (Aevum)" }
+  ],
+
+  "bitnodes": {
+    "_help": "gives = what the Source-File grants, check = where it was verified. Percentages are level 1/2/3. Most Source-Files stop at level 3.",
+    "1":  { "name": "Source Genesis",          "gives": "Start every BitNode with 32GB home RAM; all multipliers +16%/24%/28%.", "check": "readthedocs Source-File page, 2026-12-15" },
+    "2":  { "name": "Rise of the Underworld",  "gives": "Gangs in other BitNodes; crime success, crime money and charisma +24%/36%/42%.", "check": "readthedocs Source-File page, 2026-12-15" },
+    "3":  { "name": "Corporatocracy",          "gives": "Corporations in other BitNodes; charisma and company salary +8%/12%/14%.", "check": "readthedocs Source-File page, 2026-12-15" },
+    "4":  { "name": "The Singularity",         "gives": "Singularity functions in other BitNodes; each level lowers their RAM cost (16x, 4x, 1x).", "check": "access and RAM reduction confirmed; the 16x/4x/1x figures are from one docs page only" },
+    "5":  { "name": "Artificial Intelligence", "gives": "Intelligence stat; getBitNodeMultipliers(); hacking multipliers +8%/12%/14%; you start with Formulas.exe.", "check": "NEEDS VERIFICATION: 'start with Formulas.exe' appears on the stable docs page only" },
+    "6":  { "name": "Bladeburners",            "gives": "Bladeburner division in other BitNodes; combat stat level and exp gain +8%/12%/14%.", "check": "readthedocs Source-File page, 2026-12-15" },
+    "7":  { "name": "Bladeburners 2079",       "gives": "Bladeburner API in other BitNodes; Bladeburner multipliers +8%/12%/14%.", "check": "readthedocs Source-File page, 2026-12-15" },
+    "8":  { "name": "Ghost of Wall Street",    "gives": "Hacking growth +12%/18%/21%. Level 1: permanent WSE account and TIX API. Level 2: shorting. Level 3: limit/stop orders.", "check": "NEEDS VERIFICATION: the docs do not mention 4S data, so I assume it is still bought in every run" },
+    "9":  { "name": "Hacktocracy",             "gives": "Level 1: Hacknet Servers unlocked. Level 2: start with 128GB home RAM. Level 3: an upgraded Hacknet Server at the start of each BitNode (lost on augmentation install).", "check": "readthedocs Source-File page, 2026-12-15" },
+    "10": { "name": "Digital Carbon",          "gives": "One duplicate sleeve per level; Sleeve API; VitaLife lab and Grafting API in other BitNodes.", "check": "readthedocs Source-File page, 2026-12-15" },
+    "11": { "name": "The Big Crash",           "gives": "Company favor also raises salary; company salary and reputation gain multipliers.", "check": "NEEDS VERIFICATION: docs pages disagree on the percentages (24/36/42 vs 32/48/56), so none are listed. My earlier note about cheaper augmentation cost scaling was not found in the docs and was removed." },
+    "12": { "name": "The Recursion",           "gives": "No level cap.", "check": "NEEDS VERIFICATION: the stable page says you start with NeuroFlux Governor equal to the level; an older page says +1% to all multipliers per level" }
+  },
+
+  "bitnodeOrder": [
+    "1.1", "1.2", "1.3",
+    "3.1", "2.1", "5.1", "5.2", "3.2", "3.3", "2.2", "2.3",
+    "4.1", "4.2", "4.3", "5.3",
+    "12.1", "12.2", "12.3",
+    "6.1", "6.2", "6.3",
+    "7.1", "7.2", "7.3",
+    "8.1", "8.2", "8.3",
+    "9.1", "9.2", "9.3",
+    "10.1", "10.2", "10.3",
+    "11.1", "11.2", "11.3"
+  ]
+}
