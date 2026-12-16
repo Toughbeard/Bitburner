@@ -67,6 +67,7 @@ These are the author's values. Change them in `Config.json`. When a phase script
 | `phase2.js` | Mid/late game. Needs `Formulas.exe`. Plans exact thread counts per target with the formulas API and deploys balanced hack/grow/weaken sets. |
 | `trader.js` | Long-only stock trader that uses 4S forecasts. Keeps a configurable amount of cash uninvested. Re-reads the config every tick. |
 | `hacknet.js` | Buys and upgrades Hacknet Servers in four modes (see below). |
+| `infiltrate.js` | Infiltration advisor. Ranks the locations you can infiltrate by reward per level (reputation, cash or Shadows of Anarchy rep) and hides ones that are too hard. You still play the mini-games yourself. |
 | `todo.js` | The roadmap and checklist. Reads the config and prints what phase you are in, what is missing, which BitNode is next and how to reset. |
 | `reset.js` | Prepares a reset: logs the phase time, stops scripts, sells all stocks, and optionally installs augmentations or destroys the BitNode. |
 | `common.js` | Shared helpers: keeps the trader running, tracks how long each phase lasts. |
@@ -104,6 +105,10 @@ Tip: `alias start="run start.js"` saves typing.
 | Change settings | Edit `Config.json` (re-read automatically) |
 | Sell all stocks by hand | `run trader.js sell` |
 | See how long each phase took | Open `phase-time-log.txt` |
+
+### Infiltration
+
+`run infiltrate.js` (or `cash`, `soa`) lists the best locations for your current stats. Infiltration is deliberately **not** automated: in v3.0.2 the game treats scripted key presses as a failure and hospitalizes the player, so the script only uses the read-only `ns.infiltration` API. That also keeps the one hands-on part of the game in your hands.
 
 ### The reset flow
 
@@ -166,8 +171,8 @@ Ideas used throughout: small functions with one job, settings in a config file i
 
 ## Status and honesty notes
 
-- **Tested in the game by the author:** `start.js`, `phase2.js` (including the fallback when `phase3.js` is missing), `trader.js`, `todo.js`, `config.js` and the phase time log.
-- **Not yet run in the game when this README was written:** `reset.js`, `hacknet.js`, and the rewritten `phase1.js`. They pass a syntax check only.
+- **Tested in the game by the author:** `start.js`, `phase1.js` (after a reset), `phase2.js` (including the fallback when `phase3.js` is missing), `trader.js`, `todo.js`, `config.js`, the phase time log, and `reset.js` in its plain mode (full cycle: `reset.js`, install augmentations by hand, `start.js`).
+- **Not yet run in the game:** `hacknet.js`, `infiltrate.js`, and the `install` / `bitnode` modes of `reset.js` (they need Source-File 4). They pass a syntax check only.
 - **`phase3.js` does not exist yet.** It is planned for the end game once Source-File 4 is owned.
 - **Needs verification** (also marked inside `Config.json`):
   - price tables, TOR cost and program create levels were written from memory;
