@@ -28,7 +28,10 @@ export function loadConfig(ns) {
   cfg.trader.autoStart = cfg.trader.autoStart !== false // on unless the config says false
   cfg.trader.defaultKeep = cfg.trader.defaultKeep ?? 20e9 // last-resort cash to keep
   cfg.hacknet = { alloc: 0.15, minCash: 5e7, maxNodes: 20, maxCores: 6, returnRatio: 1.3, checkMs: 20000, achievementNodes: null, ...(cfg.hacknet || {}) } // defaults for hacknet.js, overridable
+  cfg.infiltration = { topCount: 5, maxDifficulty: 1.5, ...(cfg.infiltration || {}) } // defaults for infiltrate.js, overridable
+  cfg.backdoorServers = cfg.backdoorServers || {} // servers backdoors.js looks for
   cfg.files = { phaseLog: "phase-time-log.txt", phaseState: "phase-state.txt", ...(cfg.files || {}) } // defaults, overridable
+  cfg.version = cfg.version || "unknown" // project version shown by start.js and the roadmap
   cfg.startScript = cfg.startScript || "start.js" // script that restarts everything after a reset
   cfg.programs = cfg.programs || [] // optional sections default to empty lists
   cfg.stock = cfg.stock || []

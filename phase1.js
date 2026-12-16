@@ -276,10 +276,18 @@ export async function main(ns) {
   }
 
   // money gate: record cash, spend up to ALLOC of it (never below MIN_CASH), wait for GROWTH x
-  let nextAt = 0
+  let nextAt = 0, lastReserve = "" // lastReserve remembers the last 'paused' message so it is not repeated
   const spend = () => {
     const cash = money()
     if (cash <= MIN_CASH) return ns.print(`saving: $${fmt(cash)} is at or below the $${fmt(MIN_CASH)} minimum`)
+    // programs first: while this phase still lists files you do not own, cash is kept for them instead of cloud servers
+    const missing = currentPhase(cfg, ns.getHackingLevel()).needs.filter(f => !has(f))
+    if (missing.length) {
+      const msg = `cloud purchases paused until you own: ${missing.join(", ")}` + (ns.hasTorRouter() ? "" : " (buy the TOR router first)")
+      if (msg !== lastReserve) { lastReserve = msg; log(msg) } // print only when the text changes
+      return
+    }
+    lastReserve = ""
     if (cash < nextAt) return ns.print(`saving: $${fmt(cash)} / $${fmt(nextAt)}`)
     const total = Math.min(cash * ALLOC, cash - MIN_CASH)
     if (cloudDone()) return ns.print("nothing to buy: all cloud servers are bought and at the cap, saving cash")

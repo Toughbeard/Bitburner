@@ -9,7 +9,7 @@ import { loadConfig, currentPhase, nextPhase, phaseNumber, keepFor, cloudCap, ha
 function roadmapLines(ns, cfg, have, fmt) {
   const phase = currentPhase(cfg, ns.getHackingLevel()) // phase that matches your hacking level
   const next = nextPhase(cfg, phase) // the phase after it, or null
-  const lines = [`ROADMAP: phase ${phaseNumber(cfg, phase)} of ${cfg.phases.length}, ${phase.name}. ${phase.goal}`]
+  const lines = [`ROADMAP (scripts v${cfg.version}): phase ${phaseNumber(cfg, phase)} of ${cfg.phases.length}, ${phase.name}. ${phase.goal}`]
   lines.push(next
     ? `Next phase (${next.name}) begins at hacking level ${phase.untilLevel}.` // the level to aim for
     : "This is the final phase.") // nothing to aim for

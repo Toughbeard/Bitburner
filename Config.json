@@ -1,17 +1,19 @@
 {
   "_readme": [
-    "Config.json v2.1 (2026-12-15), written for Bitburner v3.0.2.",
+    "Config.json for Bitburner v3.0.2. The project version below follows Semantic Versioning (MAJOR.MINOR.PATCH), see README.md and CHANGELOG.md.",
     "This is the TOP file: config.js, todo.js, common.js, trader.js, reset.js, start.js, phase1.js and phase2.js read their settings from here. Change numbers here, not in the scripts.",
     "JSON allows no comments, so keys starting with _ are notes for humans and are ignored by the scripts.",
     "Big numbers use exponent form: 5e7 = $50 million, 1e9 = $1 billion, 1e12 = $1 trillion.",
     "Anything marked NEEDS VERIFICATION is not confirmed against the official docs: check it in the game before you trust it."
   ],
 
+  "version": "1.1.0",
+
   "_needsVerification": [
     "programs table, TOR cost and stock item costs: from memory, NOT checked against the wiki.",
     "bitnodes section: checked on 2026-12-15 against the public readthedocs Source-File pages, which may be older than v3.0.2. Lines with their own NEEDS VERIFICATION note are the ones where pages disagree.",
     "hacknet.js: achievementNodes is a placeholder, the achievement requirement was not found in the docs.",
-    "reset.js: the exact v3.0.2 signature of ns.singularity.destroyW0r1dD43m0n(nextBN, callbackScript) was only seen on a community page, not the official docs."
+    "reset.js: lastAugReset / lastNodeReset in getResetInfo() are still unverified."
   ],
 
   "startScript": "start.js",
@@ -51,7 +53,7 @@
       "untilLevel": 1000,
       "keep": 20e9,
       "cloudMaxRam": 2048,
-      "cloudCapUntil": "",
+      "cloudCapUntil": "Formulas.exe",
       "script": "phase2.js",
       "needs": ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe", "Formulas.exe"],
       "needsSourceFile": null,
@@ -61,8 +63,8 @@
       "name": "Late game",
       "untilLevel": 2000,
       "keep": 80e9,
-      "cloudMaxRam": 0,
-      "cloudCapUntil": "",
+      "cloudMaxRam": 2048,
+      "cloudCapUntil": "Formulas.exe",
       "script": "phase2.js",
       "needs": ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe", "Formulas.exe"],
       "needsSourceFile": null,
@@ -82,9 +84,9 @@
   ],
 
   "trader": {
-    "_help": "Settings for trader.js, re-read every tick. Cash kept uninvested is chosen in this order: keepOverride (a number, your manual setting; null switches it off), then the current phase's keep, then defaultKeep. autoStart lets every phase script and start.js launch trader.js once all four stock items are bought.",
+    "_help": "Settings for trader.js, re-read every tick. NOTE: keepOverride is 5e8 while you rebuild after a reset; set it to null to use the phase values again. Cash kept uninvested is chosen in this order: keepOverride (a number, your manual setting; null switches it off), then the current phase's keep, then defaultKeep. autoStart lets every phase script and start.js launch trader.js once all four stock items are bought.",
     "autoStart": true,
-    "keepOverride": null,
+    "keepOverride": 5e8,
     "defaultKeep": 20e9,
     "maxShare": 0.25,
     "minTrade": 5e8,
@@ -104,6 +106,22 @@
     "returnRatio": 1.3,
     "checkMs": 20000,
     "achievementNodes": null
+  },
+
+  "infiltration": {
+    "_help": "Settings for infiltrate.js. topCount = how many locations to list. maxDifficulty = hide locations at or above this difficulty (the game warns from 1.5 and blocks at 3.5).",
+    "topCount": 5,
+    "maxDifficulty": 1.5
+  },
+
+  "backdoorServers": {
+    "_help": "Servers worth a backdoor and what they unlock (checked against the v3.0.2 source, Faction/FactionInfo.tsx and Server/data/SpecialServers.ts). Used by backdoors.js.",
+    "CSEC": "CyberSec",
+    "avmnite-02h": "NiteSec",
+    "I.I.I.I": "The Black Hand",
+    "run4theh111z": "BitRunners",
+    "fulcrumassets": "Fulcrum Secret Technologies",
+    "w0r1d_d43m0n": "World Daemon (BitNode destruction)"
   },
 
   "tor": {

@@ -46,9 +46,11 @@ Your hacking level decides which of five phases you are in. A phase applies whil
 |---|------|-------------|--------------|------------------|--------|
 | 1 | Early game | 150 | $50m | 64 GB | `phase1.js` |
 | 2 | Expansion | 500 | $1b | 512 GB (until you own `Formulas.exe`) | `phase1.js` |
-| 3 | Mid game | 1000 | $20b | 2048 GB | `phase2.js` |
-| 4 | Late game | 2000 | $80b | none | `phase2.js` |
+| 3 | Mid game | 1000 | $20b | 2048 GB (until you own `Formulas.exe`) | `phase2.js` |
+| 4 | Late game | 2000 | $80b | 2048 GB (until you own `Formulas.exe`) | `phase2.js` |
 | 5 | End game | 3000 (stays active after) | $1t | none | `phase3.js` (not written yet) |
+
+Why five phases: with few augmentations the early phases take a long time and let you see which augmentations change the game. With many augmentations (about 70 in the author's game) your hacking level shoots up after a reset and the game "fast-forwards" through phases 1 to 4 in minutes. `phase-time-log.txt` records how long each phase really took, so you can see that speed. Cloud purchases also pause while the current phase still lists missing programs, so money goes to programs first.
 
 These are the author's values. Change them in `Config.json`. When a phase script does not exist yet, `start.js` falls back to the nearest earlier phase's script.
 
@@ -68,6 +70,7 @@ These are the author's values. Change them in `Config.json`. When a phase script
 | `trader.js` | Long-only stock trader that uses 4S forecasts. Keeps a configurable amount of cash uninvested. Re-reads the config every tick. |
 | `hacknet.js` | Buys and upgrades Hacknet Servers in four modes (see below). |
 | `infiltrate.js` | Infiltration advisor. Ranks the locations you can infiltrate by reward per level (reputation, cash or Shadows of Anarchy rep) and hides ones that are too hard. You still play the mini-games yourself. |
+| `backdoors.js` | Lists servers that still need a backdoor (faction servers first) with the terminal line to install it. Without Source-File 4 backdoors cannot be automated. |
 | `todo.js` | The roadmap and checklist. Reads the config and prints what phase you are in, what is missing, which BitNode is next and how to reset. |
 | `reset.js` | Prepares a reset: logs the phase time, stops scripts, sells all stocks, and optionally installs augmentations or destroys the BitNode. |
 | `common.js` | Shared helpers: keeps the trader running, tracks how long each phase lasts. |
@@ -177,12 +180,29 @@ Ideas used throughout: small functions with one job, settings in a config file i
 - **Needs verification** (also marked inside `Config.json`):
   - price tables, TOR cost and program create levels were written from memory;
   - a few BitNode notes (BN5, BN8, BN11, BN12) where the documentation pages disagree;
-  - the exact signature of `ns.singularity.destroyW0r1dD43m0n` and the `lastAugReset` / `lastNodeReset` fields used by the phase timer;
+  - the `lastAugReset` / `lastNodeReset` fields used by the phase timer (the `destroyW0r1dD43m0n` signature was checked against the v3.0.2 source);
   - what the hacknet achievement requires (`achievementNodes` is a placeholder).
 - "I do not know" is an accepted answer in this project: where something could not be confirmed, it is flagged instead of guessed.
 - The stock trader can lose money. Use it at your own risk; it is a game, but the scripts are not financial advice.
 
 ---
+
+## Versioning
+
+The project uses [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`.
+
+| Part | Raise it when | Example |
+|------|---------------|---------|
+| MAJOR | you change something that breaks existing setups, for example the layout of `Config.json` | `v2.0.0` |
+| MINOR | you add a script or a feature that does not break anything | `v1.2.0` |
+| PATCH | you fix a bug or a typo | `v1.1.1` |
+
+How a change is released:
+1. Edit the files and add a short entry to `CHANGELOG.md` under a new version heading.
+2. Update `"version"` in `Config.json`; `start.js` and the roadmap show it, so you can see which version runs in the game.
+3. Commit, then create a Git tag or a GitHub Release named `v1.1.0` (Releases > Draft a new release > Choose a tag).
+
+The numbers `v1.0`, `v1.1` that appear in some script headers are older per-file notes from before the project had releases; the project version above is the one that counts. Git itself keeps the history of every single file.
 
 ## Credits
 

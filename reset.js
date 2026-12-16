@@ -52,7 +52,7 @@ export async function main(ns) {
   if (!next) return ns.tprint("every BitNode in your order is done, nothing to enter")
   ns.tprint(`destroying this BitNode and entering BitNode ${next.bn}; ${cfg.startScript} runs afterwards`)
   try {
-    // NEEDS VERIFICATION: signature destroyW0r1dD43m0n(nextBN, callbackScript) was seen on a community page only
+    // signature checked against the v3.0.2 source: destroyW0r1dD43m0n(nextBN, callbackScript?, bitNodeOptions?)
     ns.singularity.destroyW0r1dD43m0n(next.bn, cfg.startScript)
   } catch (e) { ns.tprint("could not destroy the BitNode: " + e) } // e.g. World Daemon not rooted or level too low
 }
