@@ -186,4 +186,6 @@ Ideas used throughout: small functions with one job, settings in a config file i
 
 ## License
 
-Add the license of your choice (for example MIT) as a `LICENSE` file.
+Released under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file.
+
+Repository: https://github.com/Toughbeard/Bitburner
