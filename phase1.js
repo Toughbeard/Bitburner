@@ -28,9 +28,15 @@ const MIN_RAM = 8               // smallest cloud server worth buying
 
 export async function main(ns) {
   ns.disableLog("ALL")
+  let cfg // settings from Config.json, reloaded every cycle so edits apply while the script runs
   ns.write("phase1-log.txt", "", "w")
-  const log = m => {
+  const log = m => { // important lines: terminal and log file
     ns.tprint(m)
+    ns.write("phase1-log.txt", `[${new Date().toLocaleTimeString()}] ${m}\n`, "a")
+  }
+  // detail lines: always in the log file, in the terminal only when Config.json has "terminalOutput": "full"
+  const detail = m => {
+    if (cfg && cfg.terminalOutput === "full") ns.tprint(m)
     ns.write("phase1-log.txt", `[${new Date().toLocaleTimeString()}] ${m}\n`, "a")
   }
   const fmt = n => ns.format.number(n)
@@ -38,7 +44,6 @@ export async function main(ns) {
   for (const f of [W, G, H])
     if (!ns.fileExists(f, "home")) return log("missing " + f + " on home")
 
-  let cfg // settings from Config.json, reloaded every cycle so edits apply while the script runs
   try { cfg = loadConfig(ns) } catch (e) { return log("config problem: " + e.message) }
 
   // helper scripts written by this script
@@ -143,8 +148,8 @@ export async function main(ns) {
   const deploy = () => {
     // 1. home RAM and programs
     const level = portLevel()
-    log(`home RAM: ${ns.getServerMaxRam("home")}GB max, ${ns.getServerUsedRam("home").toFixed(1)}GB used, cash $${fmt(money())}`)
-    log(`hacking level ${ns.getHackingLevel()}, programs: ${progs.filter(has).join(", ") || "none"} -> ${level} ports`)
+    detail(`home RAM: ${ns.getServerMaxRam("home")}GB max, ${ns.getServerUsedRam("home").toFixed(1)}GB used, cash $${fmt(money())}`)
+    detail(`hacking level ${ns.getHackingLevel()}, programs: ${progs.filter(has).join(", ") || "none"} -> ${level} ports`)
 
     // 2. nuke everything we can
     const rooted = []
@@ -153,7 +158,7 @@ export async function main(ns) {
         if (ns.getServerNumPortsRequired(h) > level) continue
         openPorts(h)
         ns.nuke(h)
-        log(`nuked ${h}`)
+        detail(`nuked ${h}`)
       }
       if (ns.hasRootAccess(h)) rooted.push(h)
     }
@@ -192,7 +197,7 @@ export async function main(ns) {
     if (easy) targets.sort((a, b) => diff(a) - diff(b))
     else { for (const t of targets) p[t] = payback(t); targets.sort((a, b) => p[b] - p[a]) }
     if (!targets.length) return log("no hackable target found")
-    log(`targets (${easy ? "easiest" : "best payback"} first): ${targets.join(", ")}`)
+    detail(`targets (${easy ? "easiest" : "best payback"} first): ${targets.join(", ")}`)
 
     // 6. workers: cloud servers first, then other rooted servers, home last
     const bought = names()
@@ -211,13 +216,13 @@ export async function main(ns) {
     // 7. one balanced set per target until RAM runs out
     for (const target of targets) {
       if (!easy && p[target] < CUTOFF * p[targets[0]]) {
-        log(`below ${CUTOFF * 100}% of the best payback, leftover RAM goes to share: ${targets.slice(targets.indexOf(target)).join(", ")}`)
+        detail(`below ${CUTOFF * 100}% of the best payback, leftover RAM goes to share: ${targets.slice(targets.indexOf(target)).join(", ")}`)
         break
       }
       const { hMax, plan } = planner(target)
       const budget = order.reduce((a, s) => a + avail(s), 0)
       let best = plan(1)
-      if (best.ram > budget) { log(`out of RAM before ${target}`); break }
+      if (best.ram > budget) { detail(`out of RAM before ${target}`); break }
       for (let h = 2; h <= hMax; h++) {
         const q = plan(h)
         if (q.ram > budget) break
@@ -235,7 +240,7 @@ export async function main(ns) {
         return n
       }
       const miss = place(W, best.w, rw) + place(G, best.g, rg) + place(H, best.h, rh)
-      log(`${target}: hack ${best.h} / grow ${best.g} / weaken ${best.w}` + (miss ? ` (${miss} did not fit)` : ""))
+      detail(`${target}: hack ${best.h} / grow ${best.g} / weaken ${best.w}` + (miss ? ` (${miss} did not fit)` : ""))
     }
 
     // 8. backdoors (needs SF4); skipped while a previous b.js is still running
@@ -243,7 +248,7 @@ export async function main(ns) {
       const ri = ns.getResetInfo()
       const sf4 = ri.currentNode === 4 || (ri.ownedSF.get(4) || 0) > 0
       if (sf4 && ns.run(B, 1, ...bd)) log(`backdoor running on: ${bd.join(", ")}`)
-      else log(`backdoor not started (needs SF4 and RAM). Candidates: ${bd.join(", ")}`)
+      else detail(`backdoor not started (needs SF4 and RAM). Candidates: ${bd.join(", ")}`)
     }
 
     // 9. share fills everything that is left
@@ -253,7 +258,7 @@ export async function main(ns) {
       const n = Math.floor(free(s) * (s === "home" ? HOME_SHARE : 1) / rs)
       if (n > 0 && ns.exec(SH, s, n)) total += n
     }
-    log(`share: ${total} threads in total`)
+    detail(`share: ${total} threads in total`)
   }
 
   // checklist: printed at start and again whenever something in it changes
@@ -263,7 +268,7 @@ export async function main(ns) {
     if (key === lastTodo) return
     lastTodo = key
     log("---- checklist ----")
-    for (const l of lines) log(l)
+    for (const l of lines) (/: (found|purchased)$/.test(l) ? detail : log)(l) // owned items only go to the log file
   }
 
   // housekeeping every cycle: reload the config, keep the phase clock running, keep the trader running
@@ -292,11 +297,11 @@ export async function main(ns) {
     const total = Math.min(cash * ALLOC, cash - MIN_CASH)
     if (cloudDone()) return ns.print("nothing to buy: all cloud servers are bought and at the cap, saving cash")
     const o = names(), cap = capNow()
-    log(`purchase round: cash $${fmt(cash)}, budget $${fmt(total)} -> cloud servers`)
-    log(`cloud: ${o.length}/${C.getServerLimit()} bought, ${o.filter(s => ns.getServerMaxRam(s) >= cap).length}/${C.getServerLimit()} at ${cap}GB+`)
+    detail(`purchase round: cash $${fmt(cash)}, budget $${fmt(total)} -> cloud servers`)
+    detail(`cloud: ${o.length}/${C.getServerLimit()} bought, ${o.filter(s => ns.getServerMaxRam(s) >= cap).length}/${C.getServerLimit()} at ${cap}GB+`)
     manageServers(total)
     nextAt = cash * GROWTH
-    log(`next purchase round at $${fmt(nextAt)}`)
+    detail(`next purchase round at $${fmt(nextAt)}`)
   }
 
   // main loop: housekeeping -> checklist -> money check -> change check -> redeploy
@@ -311,8 +316,8 @@ export async function main(ns) {
     todo()
     spend()
     const now = snapshot()
-    if (now.key !== last.key) log("change detected (target, program, server RAM or mode) -> redeploying")
-    else if (now.lvl >= last.lvl * LEVEL_STEP) log(`hacking level ${last.lvl} -> ${now.lvl} -> redeploying`)
+    if (now.key !== last.key) detail("change detected (target, program, server RAM or mode) -> redeploying")
+    else if (now.lvl >= last.lvl * LEVEL_STEP) detail(`hacking level ${last.lvl} -> ${now.lvl} -> redeploying`)
     else continue
     deploy()
     last = snapshot()

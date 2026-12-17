@@ -55,6 +55,7 @@ function itemLines(ns, cfg, have, fmt) {
   else if (tor === false) out.push(`TOR router: not found. Buy it at ${cfg.tor.where} (about $${fmt(cfg.tor.cost)}). It unlocks the dark web.`)
 
   for (const p of cfg.programs) { // one line per program from the config table
+    if (p.optional) continue // optional items (like DarkscapeNavigator.exe) are not part of the checklist
     if (have(p.file)) { out.push(`${p.file}: found`); continue }
     let m = `${p.file}: not found. Buy it with the terminal command: buy ${p.file} (about $${fmt(p.price)}, needs the TOR router)`
     if (p.createLevel) m += `, or create it at hacking level ${p.createLevel}`

@@ -11,7 +11,10 @@ import { sellAll } from "stocktools.js"
 
 const COMMISSION = 1e5 // game rule: every trade costs $100k, so it stays in code and not in the config
 
+import { wantsHelp, printHelp } from "help.js"
+
 export async function main(ns) {
+  if (wantsHelp(ns)) return printHelp(ns, 'trader.js: stock trader', ['run trader.js          trade with all cash above the keep amount (started for you by start.js)', 'run trader.js sell     sell everything and exit']) // --help prints the usage and stops
   ns.disableLog("ALL") // keep the log window for our own summary
   const S = ns.stock // short alias for the stock API
   const fmt = n => ns.format.number(n) // short money format ($1.5b)

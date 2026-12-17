@@ -7,7 +7,10 @@
 //        run backdoors.js all      every server that could take a backdoor
 import { loadConfig } from "config.js"
 
+import { wantsHelp, printHelp } from "help.js"
+
 export async function main(ns) {
+  if (wantsHelp(ns)) return printHelp(ns, 'backdoors.js: servers that still need a backdoor', ['run backdoors.js        faction and special servers only, with the route', 'run backdoors.js all    every server that could take a backdoor']) // --help prints the usage and stops
   let cfg
   try { cfg = loadConfig(ns) } catch (e) { return ns.tprint(e.message) } // the server list lives in the config
   const special = cfg.backdoorServers // { hostname: "what it unlocks" }

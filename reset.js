@@ -14,7 +14,10 @@ import { loadConfig, hasSourceFile, nextBitnode } from "config.js"
 import { endPhase } from "common.js"
 import { sellAll } from "stocktools.js"
 
+import { wantsHelp, printHelp } from "help.js"
+
 export async function main(ns) {
+  if (wantsHelp(ns)) return printHelp(ns, 'reset.js: get ready for a reset', ['run reset.js            log the phase time, stop scripts and trader, sell stocks', 'run reset.js install    same, then install augmentations (needs Source-File 4)', 'run reset.js bitnode    same, then destroy the BitNode (needs Source-File 4)', 'afterwards run start.js']) // --help prints the usage and stops
   const mode = String(ns.args[0] || "prepare") // no argument = prepare only
   if (!["prepare", "install", "bitnode"].includes(mode)) return ns.tprint("usage: run reset.js [install | bitnode]")
 

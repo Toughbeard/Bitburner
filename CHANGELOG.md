@@ -5,6 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`, see the README).
 The current version is also stored in `Config.json` (`"version"`), so the game shows it in `start.js` and in the roadmap.
 
+## [Unreleased] (1.3.0 in progress)
+
+### Added
+- `dnet.js`: Dark Net explorer, stage 1. Shows each darknet server connected to the server it runs on (model, hint, password format and length, depth, charisma needed), logs in to `ZeroLogon` servers (empty password), saves every working password to a file, and for unknown models shows the hint (and with `logs` the server's recent logs) so you can work out the puzzle. `watch` repeats the pass.
+- `Config.json`: `dnet` section (`passwordFile`, `watchSeconds`).
+
+## [1.2.0] - 2026-12-17
+
+### Added
+- `fcc.js`: lists **every** coding contract on the network: server, hops to reach it, contract file, type, tries left, and a paste-ready `connect ...; run <file>; home` line. Optional type filter (`run fcc.js prime`): case and accents do not matter, several words must all match (`run fcc.js stock iv`), common misspellings like `ceaser` work, and `run fcc.js --help` lists the words that work for all 30 contract types. Written from scratch; it replaces the third-party `fcc.js` that only ever reported one server.
+- `darkweb.js`: dark web shopping list (TOR router and programs: what is missing, price, affordable now, terminal commands). `run darkweb.js buy` buys for you with Source-File 4.
+- `infiltrate.js games`: cheat sheet for the 8 infiltration mini-games (task and keys), plus extra location info (all three rewards and the health a failed run costs).
+- `help.js` and `--help` (or `-h`) for every script with options: `infiltrate.js`, `fcc.js`, `darkweb.js`, `hacknet.js`, `reset.js`, `backdoors.js`, `trader.js`, `start.js`. It prints the usage right in the terminal.
+- `Config.json`: `terminalOutput` (`important` or `full`). In `important` mode the phase scripts print only what needs your attention to the terminal; everything still goes to `phase1-log.txt` / `phase2-log.txt`.
+- `Config.json`: `infiltrationGames` table and the optional `DarkscapeNavigator.exe` entry (Dark Net access).
+
+### Changed
+- `phase1.js`, `phase2.js`: deployment details (nuked servers, per-target thread plans, share threads) and owned-item checklist lines go to the log file only unless `terminalOutput` is `full`. Purchases, errors, phase and trader messages still print.
+- `trader.js`: `reportTicks` 0 now documented as "never print".
+- `Config.json`: program prices, create levels, TOR cost and stock item costs were checked against the v3.0.2 source and the "from memory" warning was narrowed to the augmentation hints.
+- `todo.js`: optional programs are not part of the checklist.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

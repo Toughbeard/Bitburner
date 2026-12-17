@@ -28,7 +28,10 @@ const PLAN = {
   "-elonmusk": { gate: false, caps: false, allCache: true,  spendAll: true },
 }
 
+import { wantsHelp, printHelp } from "help.js"
+
 export async function main(ns) {
+  if (wantsHelp(ns)) return printHelp(ns, 'hacknet.js: Hacknet Server automation', ['run hacknet.js -u          upgrade mode: slow, self-funding income', 'run hacknet.js -a          achievement mode: buy servers only, no upgrades', 'run hacknet.js -au         buy all servers, then upgrade', 'run hacknet.js -elonmusk   away mode: buy everything, then exit']) // --help prints the usage and stops
   ns.disableLog("ALL") // keep the script log clean, we print our own summaries
   const mode = String(ns.args[0] || "")
   if (!MODES.includes(mode)) return ns.tprint("usage: run hacknet.js -u | -a | -au | -elonmusk")

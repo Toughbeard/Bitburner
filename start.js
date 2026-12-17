@@ -5,7 +5,10 @@
 import { loadConfig, currentPhase, phaseNumber, hasSourceFile } from "config.js"
 import { trackPhase, ensureTrader } from "common.js"
 
+import { wantsHelp, printHelp } from "help.js"
+
 export async function main(ns) {
+  if (wantsHelp(ns)) return printHelp(ns, 'start.js: start the scripts for your current phase', ['run start.js    no options; safe to run again at any time']) // --help prints the usage and stops
   let cfg
   try { cfg = loadConfig(ns) } catch (e) { return ns.tprint(e.message) } // nothing works without the config
 
