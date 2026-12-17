@@ -175,7 +175,8 @@ Ideas used throughout: small functions with one job, settings in a config file i
 ## Status and honesty notes
 
 - **Tested in the game by the author:** `start.js`, `phase1.js` (after a reset), `phase2.js` (including the fallback when `phase3.js` is missing), `trader.js`, `todo.js`, `config.js`, the phase time log, and `reset.js` in its plain mode (full cycle: `reset.js`, install augmentations by hand, `start.js`).
-- **Not yet run in the game:** `hacknet.js`, `infiltrate.js`, and the `install` / `bitnode` modes of `reset.js` (they need Source-File 4). They pass a syntax check only.
+- **Also tested in the game:** `infiltrate.js` (ranking output) and `backdoors.js`.
+- **Not yet run in the game:** `hacknet.js` and the `install` / `bitnode` modes of `reset.js` (they need Source-File 4). They pass a syntax check only.
 - **`phase3.js` does not exist yet.** It is planned for the end game once Source-File 4 is owned.
 - **Needs verification** (also marked inside `Config.json`):
   - price tables, TOR cost and program create levels were written from memory;
