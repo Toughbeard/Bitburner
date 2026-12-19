@@ -36,20 +36,11 @@ export async function main(ns) {
   }
   if (hasTor) {
     ns.tprint("Terminal: 'buy -l' lists the dark web, 'buy <name>' buys one item, 'buy -a' buys everything you can afford (including optional items).")
-    ns.tprint("Or paste one at a time: " + wanted.map(p => "buy " + p.file).join("; ") + "  (chaining is untested)")
+    ns.tprint("Or paste them in one go: " + wanted.map(p => "buy " + p.file).join("; ") + "  (chaining works)")
   }
 
-  // optional automatic purchase (Singularity, Source-File 4)
+  // optional automatic purchase: the Singularity calls live in darkweb-buy.js (16x RAM until you own Source-File 4)
   if (ns.args[0] !== "buy") return
-  try {
-    if (!hasTor) { // TOR first: without it no program can be bought
-      if (money < cfg.tor.cost || !ns.singularity.purchaseTor()) return ns.tprint("could not buy the TOR router (not enough money?)")
-      money -= cfg.tor.cost
-      ns.tprint("bought the TOR router")
-    }
-    for (const p of wanted) { // cheapest first, stop buying what we cannot afford
-      if (money < p.price) continue
-      if (ns.singularity.purchaseProgram(p.file)) { money -= p.price; ns.tprint(`bought ${p.file} for $${fmt(p.price)}`) }
-    }
-  } catch (e) { ns.tprint("buying from a script needs Source-File 4: " + e) }
+  if (!ns.fileExists("darkweb-buy.js", "home")) return ns.tprint("darkweb-buy.js is missing on home")
+  if (!ns.run("darkweb-buy.js")) ns.tprint("could not start darkweb-buy.js (not enough free home RAM?)")
 }

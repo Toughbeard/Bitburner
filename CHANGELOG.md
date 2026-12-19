@@ -1,15 +1,44 @@
 # Changelog
 
 All notable changes to this project are listed here, newest first.
+Pre-releases use SemVer pre-release tags: `1.3.0-beta.1`, `1.3.0-beta.2`, ... come before the release `1.3.0`.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`, see the README).
 The current version is also stored in `Config.json` (`"version"`), so the game shows it in `start.js` and in the roadmap.
 
-## [Unreleased] (1.3.0 in progress)
+## [Unreleased] (planned for 1.4.0)
+
+- `dnet-solvers.js`: solver for `AccountsManager_4.2` ("The password is a number between 0 and 100": try the numbers in that range). `OpenWebAccessPoint` still needs a look at the server's logs.
+- Scouts: stop scouts from an earlier run when a new run starts, so old scouts cannot cause duplicate output.
+
+## [1.3.0] - 2026-12-19
+
+First version with the Dark Net. It folds together the pre-releases `1.3.0-beta.1` to `1.3.0-rc.2`.
 
 ### Added
-- `dnet.js`: Dark Net explorer, stage 1. Shows each darknet server connected to the server it runs on (model, hint, password format and length, depth, charisma needed), logs in to `ZeroLogon` servers (empty password), saves every working password to a file, and for unknown models shows the hint (and with `logs` the server's recent logs) so you can work out the puzzle. `watch` repeats the pass.
-- `Config.json`: `dnet` section (`passwordFile`, `watchSeconds`).
+- Dark Net tools: `dnet.js` (explorer; `scout`, `spread`, `depth=N`, `logs`, `watch`, `collect`, `caches`), `dnet-scout.js` (runs on a darknet server and reports its neighbours) and `dnet-solvers.js` (one solver per server model).
+  - Solvers: `ZeroLogon`, `DeskMemo_3.1`, `FreshInstall_1.0`, `CloudBlare(tm)`, `Factori-Os`, `OctantVoxel`, `PHP 5.4`, based on the hints seen in the game and word lists from the game's own text files.
+  - Passwords found by scouts are saved to a file through a game port; scouts claim servers through a second port so each is looked at once per run; `caches` opens `.cache` files (money, programs, stock keys; costs karma).
+- `ram.js`: home RAM and the RAM cost of every script, marked fits / does not fit.
+- `Config.json`: `home` (RAM reserve for utility scripts), `dnet`, plus the project `version` shown by `start.js` and the roadmap.
+- `backdoors.js`: prints one line for all servers that are ready for a backdoor.
+- `darkweb-buy.js`, `reset-install.js`, `reset-bitnode.js`, `infiltrate-go.js`: small helpers holding the Singularity calls.
+
+### Changed
+- Cloud servers are bought as a ladder: new servers start at the smallest size, then the smallest server is doubled step by step up to the phase cap, so the fleet grows evenly with income.
+- The phase scripts keep `home.reserveGB` of home RAM free (never more than half of a small home server) instead of using about 84% of it for hacking and `share()`.
+- Singularity functions cost 16 times their normal RAM until you own Source-File 4, even if never called. `darkweb.js` (was about 65GB) and `reset.js` (was about 600GB) are small again because the calls moved into the helper scripts. `reset.js` also stops the worker threads on home before starting them.
+- The roadmap shows only the effect of the BitNode level you are working on, with a full stop.
+
+### Fixed
+- `ram.js` crashed on `Config.json` (a `.js` search also matches `.json`).
+- A loop variable named `attempt` made `dnet-solvers.js` 10GB bigger, because the game counts RAM by name and `ns.codingcontract.attempt` has the same name (13.3GB, now 3.3GB).
+- Cache messages showed "karma --5".
+
+### Known issues
+- Scouts from an earlier run keep running until they finish and may print duplicates; wait a minute between runs.
+- Darknet servers move, so a login can fail with "Direct Connection Required"; run again.
+- `OctantVoxel`, `PHP 5.4`, `Factori-Os` with other hint wordings and the `caches` option on every server type have only been seen partly in the game.
 
 ## [1.2.0] - 2026-12-17
 

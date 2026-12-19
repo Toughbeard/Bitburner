@@ -80,34 +80,38 @@ export async function main(ns) {
     return near.length ? near : ok.sort((a, b) => diff(a) - diff(b)).slice(0, 1)
   }
 
-  // cloud servers: buy up to the limit, then upgrade the smallest one, both up to the phase cap (none from phase 3 on)
+  // cloud servers, bought as a LADDER so the fleet grows smoothly with your income:
+  //   1. until the server limit is reached, buy one new server at the smallest useful size (MIN_RAM);
+  //   2. then always double the SMALLEST server (never skipping ahead), up to the phase cap.
+  // Every step is small and affordable, so cash turns into RAM gradually. The old rule bought each new server as big as the
+  // budget allowed, which gave very uneven sizes (8GB next to 4TB). Price is linear in RAM, so small steps waste nothing.
   const manageServers = budget => {
-    const limit = C.getServerLimit(), max = capNow()
-    for (let guard = 0; guard < 30; guard++) {
+    const limit = C.getServerLimit()
+    const cap = capNow() // largest size allowed right now (phase cap or game limit)
+    let bought = 0, upgraded = 0, spent = 0 // totals for the one-line summary
+    for (let guard = 0; guard < 100; guard++) { // guard stops a runaway loop
       const owned = names()
-      if (owned.length < limit) {
-        if (C.getServerCost(MIN_RAM) > budget) return
-        let ram = MIN_RAM
-        while (ram * 2 <= max && C.getServerCost(ram * 2) <= budget) ram *= 2
+      if (owned.length < limit) { // step 1: another server at the smallest size
+        const cost = C.getServerCost(MIN_RAM)
+        if (cost > budget) break // wait for more cash
         let i = 1
-        while (ns.serverExists("cloud" + i)) i++
-        const cost = C.getServerCost(ram)
-        if (!C.purchaseServer("cloud" + i, ram)) return
-        budget -= cost
-        log(`bought cloud${i}: ${ram}GB for $${fmt(cost)}`)
-      } else {
-        const s = owned.sort((a, b) => ns.getServerMaxRam(a) - ns.getServerMaxRam(b))[0]
-        const cur = ns.getServerMaxRam(s)
-        if (cur >= max) return
-        let ram = cur * 2
-        if (C.getServerUpgradeCost(s, ram) > budget) return
-        while (ram * 2 <= max && C.getServerUpgradeCost(s, ram * 2) <= budget) ram *= 2
-        const cost = C.getServerUpgradeCost(s, ram)
-        if (!C.upgradeServer(s, ram)) return
-        budget -= cost
-        log(`upgraded ${s}: ${cur}GB -> ${ram}GB for $${fmt(cost)}`)
+        while (ns.serverExists("cloud" + i)) i++ // first free name: cloud1, cloud2, ...
+        if (!C.purchaseServer("cloud" + i, MIN_RAM)) break
+        budget -= cost; spent += cost; bought++
+        detail(`bought cloud${i}: ${MIN_RAM}GB for $${fmt(cost)}`)
+        continue
       }
+      // step 2: double the smallest server
+      const s = owned.sort((a, b) => ns.getServerMaxRam(a) - ns.getServerMaxRam(b))[0]
+      const cur = ns.getServerMaxRam(s)
+      if (cur >= cap) break // the smallest is at the cap, so all are: nothing left to do
+      const cost = C.getServerUpgradeCost(s, cur * 2)
+      if (cost > budget) break // wait for more cash
+      if (!C.upgradeServer(s, cur * 2)) break
+      budget -= cost; spent += cost; upgraded++
+      detail(`upgraded ${s}: ${cur}GB -> ${cur * 2}GB for $${fmt(cost)}`)
     }
+    if (bought || upgraded) log(`cloud: bought ${bought} server(s), upgraded ${upgraded} for $${fmt(spent)}; smallest is now ${Math.min(...names().map(n => ns.getServerMaxRam(n)))}GB`)
   }
 
   // what should trigger a redeploy
@@ -184,7 +188,10 @@ export async function main(ns) {
       if (s !== "home") ns.scp([W, G, H, SH], s, "home")
       for (const f of [W, G, H, SH]) ns.scriptKill(f, s)
     }
-    const free = s => ns.getServerMaxRam(s) - ns.getServerUsedRam(s)
+    // keep some home RAM free for utility scripts (darkweb.js, reset.js, ...), so you never have to kill everything first.
+    // The reserve is the config value, but never more than a share of a small home server (Config.json > home).
+    const reserve = Math.min(cfg.home.reserveGB, ns.getServerMaxRam("home") * cfg.home.reserveMaxShare)
+    const free = s => Math.max(0, ns.getServerMaxRam(s) - ns.getServerUsedRam(s) - (s === "home" ? reserve : 0))
     const homeCap = free("home") * HOME_HACK
     let homeUsed = 0
     const avail = s => s === "home" ? Math.max(0, Math.min(free(s), homeCap - homeUsed)) : free(s)

@@ -38,6 +38,7 @@ export async function main(ns) {
   const programs = ["BruteSSH.exe", "FTPCrack.exe", "relaySMTP.exe", "HTTPWorm.exe", "SQLInject.exe"]
   const ports = programs.filter(f => ns.fileExists(f, "home")).length // port programs you own (each opens one port)
 
+  const ready = [] // routes of the servers that can take a backdoor right now
   for (const h of wanted) {
     const s = ns.getServer(h)
     const what = special[h] ? ` (${special[h]})` : ""
@@ -51,6 +52,12 @@ export async function main(ns) {
     else if (s.requiredHackingSkill > level) state = `needs hacking level ${s.requiredHackingSkill}, you have ${level}. Route for later:`
     ns.tprint(`${h}${what} [${path.length} hops via ${path.join(" > ")}]: ${state}`)
     ns.tprint(`    ${route}`)
+    if (state.startsWith("ready")) ready.push(route) // collected for the one-line version below
   }
-  ns.tprint("Paste one line at a time and wait for the backdoor to finish. Chaining several lines is untested.")
+  // chaining terminal commands with ";" works (tested in the game), so all ready servers can go in one paste
+  if (ready.length > 1) {
+    ns.tprint("All ready servers in one line:")
+    ns.tprint(`    ${ready.join("; ")}`)
+  }
+  ns.tprint("Each backdoor takes a moment; the terminal runs chained commands one after another.")
 }

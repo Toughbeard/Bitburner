@@ -43,7 +43,8 @@ function bitnodeLines(ns, cfg) {
   const where = ri.currentNode === next.bn
     ? "You are inside it now: destroy it to earn this level." // already there
     : `You are in BitNode ${ri.currentNode} now.` // so the player knows a jump is needed
-  return [`BITNODES: next goal is BN${next.bn}.${next.tier}, ${info.name}. ${info.gives}${flag} ${where}`]
+  const effect = (info.levels && info.levels[next.tier - 1]) || info.gives // the effect of THIS level, not all three
+  return [`BITNODES: next goal is BN${next.bn}.${next.tier}, ${info.name}. ${effect}.${flag} ${where}`]
 }
 
 // TOR router, programs and stock market items: what you own and where to get what is missing.

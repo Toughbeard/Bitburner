@@ -49,7 +49,7 @@ export function trackPhase(ns, cfg) {
   let state = readState(ns, cfg)
   if (state) {
     const ri = ns.getResetInfo()
-    // NEEDS VERIFICATION: lastAugReset / lastNodeReset as millisecond timestamps in getResetInfo()
+    // lastAugReset / lastNodeReset are millisecond timestamps in getResetInfo() (verified in the game on 2026-12-18)
     const resetAt = Math.max(ri.lastAugReset || 0, ri.lastNodeReset || 0)
     if (resetAt > state.start) { // a reset happened while no script was tracking (manual reset)
       closePhase(ns, cfg, state, resetAt, "a reset happened (found afterwards)")

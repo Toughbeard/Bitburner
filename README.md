@@ -71,11 +71,15 @@ These are the author's values. Change them in `Config.json`. When a phase script
 | `hacknet.js` | Buys and upgrades Hacknet Servers in four modes (see below). |
 | `infiltrate.js` | Infiltration advisor. Ranks the locations you can infiltrate by reward per level (reputation, cash or Shadows of Anarchy rep), shows what a failed run costs, and `games` prints a cheat sheet for the 8 mini-games. You still play them yourself. |
 | `fcc.js` | Find Coding Contracts: every contract on the network with its server, route, type and tries left. |
-| `dnet.js` | Dark Net explorer (stage 1): lists the darknet servers next to where it runs, logs in where the password is known, saves working passwords, shows hints for the rest. In development. |
+| `dnet-solvers.js` | One solver per Dark Net server model (add a new one when you meet a new model). Shared by `dnet.js` and the scouts. |
+| `dnet-scout.js` | Started by `dnet.js scout`: runs on a darknet server and reports its neighbours. Self-contained, never started by hand. |
+| `dnet.js` | Dark Net explorer: lists the darknet servers next to where it runs, logs in where a solver exists, saves working passwords (also the ones its scouts find deeper in the network), shows hints for the rest, sends scouts deeper with `scout spread`, and can open `.cache` files with `caches`. |
 | `darkweb.js` | Dark web shopping list: what the TOR router and programs cost, what you can afford, the terminal commands, and automatic buying with Source-File 4. |
 | `backdoors.js` | Lists servers that still need a backdoor (faction servers first) with the terminal line to install it. Without Source-File 4 backdoors cannot be automated. |
 | `todo.js` | The roadmap and checklist. Reads the config and prints what phase you are in, what is missing, which BitNode is next and how to reset. |
 | `reset.js` | Prepares a reset: logs the phase time, stops scripts, sells all stocks, and optionally installs augmentations or destroys the BitNode. |
+| `ram.js` | RAM report: home RAM, the RAM cost of your scripts, what fits right now. |
+| `darkweb-buy.js`, `reset-install.js`, `reset-bitnode.js`, `infiltrate-go.js` | Tiny helpers started by `darkweb.js buy`, `reset.js install` / `bitnode` and `infiltrate.js go`. They hold the Singularity calls, which cost 16 times the normal RAM until you own Source-File 4, so the scripts you run often stay small. Never run them by hand. |
 | `help.js` | Tiny helper behind `--help`, so every script with options prints its usage the same way. |
 | `common.js` | Shared helpers: keeps the trader running, tracks how long each phase lasts. |
 | `stocktools.js` | The "sell every share" routine, kept separate so scripts that do not trade do not pay its RAM. |
@@ -151,6 +155,7 @@ Hacknet code lives only in `hacknet.js`.
 | Section | Purpose |
 |---------|---------|
 | `phases` | Phase names, `untilLevel`, `keep` (trader cash), `cloudMaxRam`, `cloudCapUntil`, script, required files, goal text. |
+| `home` | `reserveGB`, `reserveMaxShare`: home RAM the phase scripts leave free for utility scripts. |
 | `trader` | `keepOverride` (manual cash to keep, `null` = off), `defaultKeep`, `maxShare`, `minTrade`, `buyAt`, `sellBelow`, `tickMs`, `reportTicks`, `autoStart`. |
 | `hacknet` | `alloc`, `minCash`, `maxNodes`, `maxCores`, `returnRatio`, `checkMs`, `achievementNodes`. |
 | `programs`, `stock`, `tor` | Prices and where to buy things, used by the checklist. |
@@ -178,17 +183,28 @@ Ideas used throughout: small functions with one job, settings in a config file i
 
 ---
 
+## Learning note: how the game counts RAM
+
+The game does not measure what a script *does*; it reads the code and adds up the RAM cost of every **name** that matches a game function, anywhere in the file (variables and properties included). Two lessons from this project:
+
+1. A loop variable called `attempt` made a helper script 10GB bigger, because `ns.codingcontract.attempt` costs 10GB. Avoid names of game functions (`attempt`, `hack`, `grow`, `exec`, `run`, `scan`, `ls`, `read`, `write`, ...) for your own variables.
+2. Singularity functions cost 16 times more until you own Source-File 4, even if the code never reaches them, so they live in tiny helper scripts that are started only when needed.
+
+`run ram.js` shows what each of your scripts costs.
+
 ## Status and honesty notes
 
-- **Tested in the game by the author:** `start.js`, `phase1.js` (after a reset), `phase2.js` (including the fallback when `phase3.js` is missing), `trader.js`, `todo.js`, `config.js`, the phase time log, and `reset.js` in its plain mode (full cycle: `reset.js`, install augmentations by hand, `start.js`).
+- **Tested in the game by the author:** the reset detection of the phase timer (a manual reset is logged as "found afterwards"), chaining terminal commands with `;`, `start.js`, `phase1.js` (after a reset), `phase2.js` (including the fallback when `phase3.js` is missing), `trader.js`, `todo.js`, `config.js`, the phase time log, and `reset.js` in its plain mode (full cycle: `reset.js`, install augmentations by hand, `start.js`).
 - **Also tested in the game:** `infiltrate.js` (ranking output) and `backdoors.js`.
-- **New in 1.2.0, syntax-checked only:** `fcc.js`, `darkweb.js`, `infiltrate.js games`.
+- **Tested in the game:** `fcc.js`, `darkweb.js`, `infiltrate.js games`, `ram.js`, `dnet.js` with `scout spread` and `caches` (solvers `ZeroLogon`, `DeskMemo_3.1`, `CloudBlare(tm)`, `FreshInstall_1.0`, `Factori-Os`), the password port collector, the claim port (mostly).
+- **Included but not yet seen in the game:** the `OctantVoxel` and `PHP 5.4` solvers. `OpenWebAccessPoint` and `AccountsManager_4.2` servers have no solver yet (planned for 1.4.0).
+- **Known behaviour:** Darknet servers move and the network regenerates, so a login can fail with "Direct Connection Required" (run again), and scouts from an earlier run may still be running and print duplicates.
 - **Not yet run in the game:** `hacknet.js` and the `install` / `bitnode` modes of `reset.js` (they need Source-File 4). They pass a syntax check only.
 - **`phase3.js` does not exist yet.** It is planned for the end game once Source-File 4 is owned.
 - **Needs verification** (also marked inside `Config.json`):
   - price tables, TOR cost and program create levels were written from memory;
   - a few BitNode notes (BN5, BN8, BN11, BN12) where the documentation pages disagree;
-  - the `lastAugReset` / `lastNodeReset` fields used by the phase timer (the `destroyW0r1dD43m0n` signature was checked against the v3.0.2 source);
+  - the `destroyW0r1dD43m0n` signature was checked against the v3.0.2 source, but `reset.js install` / `bitnode` themselves are untested (they need Source-File 4);
   - what the hacknet achievement requires (`achievementNodes` is a placeholder).
 - "I do not know" is an accepted answer in this project: where something could not be confirmed, it is flagged instead of guessed.
 - The stock trader can lose money. Use it at your own risk; it is a game, but the scripts are not financial advice.
@@ -209,6 +225,8 @@ How a change is released:
 1. Edit the files and add a short entry to `CHANGELOG.md` under a new version heading.
 2. Update `"version"` in `Config.json`; `start.js` and the roadmap show it, so you can see which version runs in the game.
 3. Commit, then create a Git tag or a GitHub Release named `v1.1.0` (Releases > Draft a new release > Choose a tag).
+
+**Pre-releases:** a version being tested uses a SemVer pre-release tag: `v1.3.0-beta.1`, `v1.3.0-beta.2`, ... and the finished version is `v1.3.0`. A pre-release always sorts *before* the release it leads to. On GitHub, tick "Set as a pre-release" when you publish a beta.
 
 The numbers `v1.0`, `v1.1` that appear in some script headers are older per-file notes from before the project had releases; the project version above is the one that counts. Git itself keeps the history of every single file.
 

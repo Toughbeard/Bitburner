@@ -71,13 +71,9 @@ export async function main(ns) {
   ns.tprint("Rewards shown are the maximum: each infiltration you finish lowers the next ones for a while (market demand).")
   ns.tprint("Run 'run infiltrate.js games' for the mini-game cheat sheet.")
 
-  // 4. optional: walk to the best one (Singularity needs Source-File 4; it may fail if you are in another city)
+  // 4. optional: walk to the best one. The Singularity call lives in infiltrate-go.js (16x RAM until you own Source-File 4)
   if (ns.args.includes("go")) {
-    try {
-      const best = doable[0]
-      ns.tprint(ns.singularity.goToLocation(best.name) // NEEDS VERIFICATION: does it also travel between cities?
-        ? `moved to ${best.name}. Open it and click Infiltrate.`
-        : `could not move to ${best.name}. Try travelling to ${best.city} first.`)
-    } catch (e) { ns.tprint("go needs Source-File 4: " + e) }
+    if (!ns.fileExists("infiltrate-go.js", "home")) return ns.tprint("infiltrate-go.js is missing on home")
+    if (!ns.run("infiltrate-go.js", 1, doable[0].name)) ns.tprint("could not start infiltrate-go.js (not enough free home RAM?)")
   }
 }

@@ -7,13 +7,12 @@
     "Anything marked NEEDS VERIFICATION is not confirmed against the official docs: check it in the game before you trust it."
   ],
 
-  "version": "1.3.0-dev",
+  "version": "1.3.0",
 
   "_needsVerification": [
     "stock item costs, program prices, create levels and the TOR cost were checked against the v3.0.2 source on 2026-12-16. Still from memory: the augmentation hints in the programs table.",
     "bitnodes section: checked on 2026-12-15 against the public readthedocs Source-File pages, which may be older than v3.0.2. Lines with their own NEEDS VERIFICATION note are the ones where pages disagree.",
-    "hacknet.js: achievementNodes is a placeholder, the achievement requirement was not found in the docs.",
-    "reset.js: lastAugReset / lastNodeReset in getResetInfo() are still unverified."
+    "hacknet.js: achievementNodes is a placeholder, the achievement requirement was not found in the docs."
   ],
 
   "terminalOutput": "important",
@@ -130,9 +129,10 @@
   ],
 
   "dnet": {
-    "_help": "Settings for dnet.js (Dark Net explorer). passwordFile = where passwords that worked are saved. watchSeconds = pause between passes in 'watch' mode.",
+    "_help": "Settings for dnet.js (Dark Net explorer). passwordFile = where passwords that worked are saved. watchSeconds = pause between passes in 'watch' mode. collectSeconds = how long a scout run keeps collecting the passwords the scouts report.",
     "passwordFile": "dnet-passwords.txt",
-    "watchSeconds": 30
+    "watchSeconds": 30,
+    "collectSeconds": 20
   },
 
   "backdoorServers": {
@@ -143,6 +143,12 @@
     "run4theh111z": "BitRunners",
     "fulcrumassets": "Fulcrum Secret Technologies",
     "w0r1d_d43m0n": "World Daemon (BitNode destruction)"
+  },
+
+  "home": {
+    "_help": "Home RAM kept free for utility scripts. The phase scripts put about 84% of free home RAM into hacking and share(); reserveGB is taken out first. reserveMaxShare caps the reserve on a small home server (0.5 = at most half of it). 'run ram.js' shows what your scripts cost.",
+    "reserveGB": 128,
+    "reserveMaxShare": 0.5
   },
 
   "tor": {
@@ -172,19 +178,19 @@
   ],
 
   "bitnodes": {
-    "_help": "gives = what the Source-File grants, check = where it was verified. Percentages are level 1/2/3. Most Source-Files stop at level 3.",
-    "1":  { "name": "Source Genesis",          "gives": "Start every BitNode with 32GB home RAM; all multipliers +16%/24%/28%.", "check": "readthedocs Source-File page, 2026-12-15" },
-    "2":  { "name": "Rise of the Underworld",  "gives": "Gangs in other BitNodes; crime success, crime money and charisma +24%/36%/42%.", "check": "readthedocs Source-File page, 2026-12-15" },
-    "3":  { "name": "Corporatocracy",          "gives": "Corporations in other BitNodes; charisma and company salary +8%/12%/14%.", "check": "readthedocs Source-File page, 2026-12-15" },
-    "4":  { "name": "The Singularity",         "gives": "Singularity functions in other BitNodes; each level lowers their RAM cost (16x, 4x, 1x).", "check": "access and RAM reduction confirmed; the 16x/4x/1x figures are from one docs page only" },
-    "5":  { "name": "Artificial Intelligence", "gives": "Intelligence stat; getBitNodeMultipliers(); hacking multipliers +8%/12%/14%; you start with Formulas.exe.", "check": "NEEDS VERIFICATION: 'start with Formulas.exe' appears on the stable docs page only" },
-    "6":  { "name": "Bladeburners",            "gives": "Bladeburner division in other BitNodes; combat stat level and exp gain +8%/12%/14%.", "check": "readthedocs Source-File page, 2026-12-15" },
-    "7":  { "name": "Bladeburners 2079",       "gives": "Bladeburner API in other BitNodes; Bladeburner multipliers +8%/12%/14%.", "check": "readthedocs Source-File page, 2026-12-15" },
-    "8":  { "name": "Ghost of Wall Street",    "gives": "Hacking growth +12%/18%/21%. Level 1: permanent WSE account and TIX API. Level 2: shorting. Level 3: limit/stop orders.", "check": "NEEDS VERIFICATION: the docs do not mention 4S data, so I assume it is still bought in every run" },
-    "9":  { "name": "Hacktocracy",             "gives": "Level 1: Hacknet Servers unlocked. Level 2: start with 128GB home RAM. Level 3: an upgraded Hacknet Server at the start of each BitNode (lost on augmentation install).", "check": "readthedocs Source-File page, 2026-12-15" },
-    "10": { "name": "Digital Carbon",          "gives": "One duplicate sleeve per level; Sleeve API; VitaLife lab and Grafting API in other BitNodes.", "check": "readthedocs Source-File page, 2026-12-15" },
-    "11": { "name": "The Big Crash",           "gives": "Company favor also raises salary; company salary and reputation gain multipliers.", "check": "NEEDS VERIFICATION: docs pages disagree on the percentages (24/36/42 vs 32/48/56), so none are listed. My earlier note about cheaper augmentation cost scaling was not found in the docs and was removed." },
-    "12": { "name": "The Recursion",           "gives": "No level cap.", "check": "NEEDS VERIFICATION: the stable page says you start with NeuroFlux Governor equal to the level; an older page says +1% to all multipliers per level" }
+    "_help": "gives = what the Source-File grants in general, levels = the effect of level 1, 2 and 3 (shown by the roadmap for the tier you are working on), check = where it was verified. Most Source-Files stop at level 3.",
+    "1": { "name": "Source Genesis", "gives": "Start every BitNode with 32GB home RAM and stronger multipliers for most player stats.", "levels": ["32GB start RAM; all multipliers +16%", "32GB start RAM; all multipliers +24%", "32GB start RAM; all multipliers +28%"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "2": { "name": "Rise of the Underworld", "gives": "Gangs in other BitNodes; better crime and charisma bonuses.", "levels": ["Gangs; crime success, crime money and charisma +24%", "Gangs; crime success, crime money and charisma +36%", "Gangs; crime success, crime money and charisma +42%"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "3": { "name": "Corporatocracy", "gives": "Corporations in other BitNodes; better charisma and company salary.", "levels": ["Corporations; charisma and company salary +8%", "Corporations; charisma and company salary +12%", "Corporations; charisma and company salary +14%"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "4": { "name": "The Singularity", "gives": "Singularity functions in other BitNodes; each level lowers their RAM cost.", "levels": ["Singularity functions (RAM cost x16)", "Singularity functions (RAM cost x4)", "Singularity functions (RAM cost x1)"], "check": "access and RAM reduction confirmed; the 16x/4x/1x figures are from one docs page only" },
+    "5": { "name": "Artificial Intelligence", "gives": "Intelligence stat, getBitNodeMultipliers() and hacking multipliers.", "levels": ["Intelligence stat, getBitNodeMultipliers(), you start with Formulas.exe; hacking multipliers +8%", "Hacking multipliers +12%", "Hacking multipliers +14%"], "check": "NEEDS VERIFICATION: 'start with Formulas.exe' appears on the stable docs page only" },
+    "6": { "name": "Bladeburners", "gives": "Bladeburner division in other BitNodes; combat stat bonuses.", "levels": ["Bladeburner division; combat stat level and exp gain +8%", "Combat stat level and exp gain +12%", "Combat stat level and exp gain +14%"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "7": { "name": "Bladeburners 2079", "gives": "Bladeburner API in other BitNodes; Bladeburner bonuses.", "levels": ["Bladeburner API; Bladeburner multipliers +8%", "Bladeburner multipliers +12%", "Bladeburner multipliers +14%"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "8": { "name": "Ghost of Wall Street", "gives": "Hacking growth bonus and permanent stock market access.", "levels": ["Hacking growth +12%; permanent WSE account and TIX API", "Hacking growth +18%; shorting stocks", "Hacking growth +21%; limit and stop orders"], "check": "NEEDS VERIFICATION: the docs do not mention 4S data, so I assume it is still bought in every run" },
+    "9": { "name": "Hacktocracy", "gives": "Hacknet Servers and hacknet bonuses.", "levels": ["Hacknet Servers unlocked", "Start every BitNode with 128GB home RAM", "An upgraded Hacknet Server at the start of each BitNode (lost on augmentation install)"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "10":{ "name": "Digital Carbon", "gives": "Sleeves (duplicate bodies), the Sleeve API, VitaLife and Grafting API in other BitNodes.", "levels": ["1 duplicate sleeve plus the Sleeve API", "2 duplicate sleeves", "3 duplicate sleeves"], "check": "readthedocs Source-File page, 2026-12-15" },
+    "11": { "name": "The Big Crash", "gives": "Company favor also raises salary; company salary and reputation gain multipliers.", "check": "NEEDS VERIFICATION: docs pages disagree on the percentages (24/36/42 vs 32/48/56), so none are listed. My earlier note about cheaper augmentation cost scaling was not found in the docs and was removed." },
+    "12": { "name": "The Recursion", "gives": "No level cap.", "check": "NEEDS VERIFICATION: the stable page says you start with NeuroFlux Governor equal to the level; an older page says +1% to all multipliers per level" }
   },
 
   "bitnodeOrder": [

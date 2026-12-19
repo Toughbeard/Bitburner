@@ -8,9 +8,10 @@
 // usage: run reset.js              only steps 1-4, then YOU install augmentations / destroy the BitNode
 //        run reset.js install      steps 1-4, then installs augmentations (needs Source-File 4)
 //        run reset.js bitnode      steps 1-4, then destroys this BitNode and enters the next one from your order
+//                                  (the Singularity calls run in reset-install.js / reset-bitnode.js to keep this script small)
 //                                  (needs Source-File 4 and a backdoor-ready w0r1d_d43m0n)
 // After the reset the game runs start.js (install / bitnode modes) or you run it yourself (plain mode).
-import { loadConfig, hasSourceFile, nextBitnode } from "config.js"
+import { loadConfig, hasSourceFile } from "config.js"
 import { endPhase } from "common.js"
 import { sellAll } from "stocktools.js"
 
@@ -44,18 +45,10 @@ export async function main(ns) {
   if (!hasSourceFile(ns, 4)) // the functions below need Source-File 4 (or being inside BitNode 4)
     return ns.tprint(`Source-File 4 is needed for "${mode}". Do the reset by hand, then run ${cfg.startScript}`)
 
-  if (mode === "install") {
-    ns.tprint(`installing augmentations; ${cfg.startScript} runs after the reset`)
-    ns.singularity.installAugmentations(cfg.startScript) // ends all scripts when it succeeds, so nothing after it runs then
-    return ns.tprint("nothing was installed (no augmentations bought?)") // only reached when it did not work
-  }
-
-  // mode === "bitnode": count the current BitNode as destroyed when choosing where to go next
-  const next = nextBitnode(ns, cfg, true)
-  if (!next) return ns.tprint("every BitNode in your order is done, nothing to enter")
-  ns.tprint(`destroying this BitNode and entering BitNode ${next.bn}; ${cfg.startScript} runs afterwards`)
-  try {
-    // signature checked against the v3.0.2 source: destroyW0r1dD43m0n(nextBN, callbackScript?, bitNodeOptions?)
-    ns.singularity.destroyW0r1dD43m0n(next.bn, cfg.startScript)
-  } catch (e) { ns.tprint("could not destroy the BitNode: " + e) } // e.g. World Daemon not rooted or level too low
+  // The expensive Singularity calls live in their own scripts (see their headers). Free the RAM first: the phase scripts are
+  // already stopped, but the hack/grow/weaken/share threads they started on home keep running and hold most of the RAM.
+  for (const f of ["w.js", "g.js", "h.js", "share.js"]) ns.scriptKill(f, "home")
+  const script = mode === "install" ? "reset-install.js" : "reset-bitnode.js"
+  if (!ns.fileExists(script, "home")) return ns.tprint(`${script} is missing on home`)
+  if (!ns.run(script)) ns.tprint(`could not start ${script} (not enough free home RAM?)`) // 0 = did not start
 }
