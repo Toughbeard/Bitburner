@@ -197,8 +197,8 @@ The game does not measure what a script *does*; it reads the code and adds up th
 - **Tested in the game by the author:** the reset detection of the phase timer (a manual reset is logged as "found afterwards"), chaining terminal commands with `;`, `start.js`, `phase1.js` (after a reset), `phase2.js` (including the fallback when `phase3.js` is missing), `trader.js`, `todo.js`, `config.js`, the phase time log, and `reset.js` in its plain mode (full cycle: `reset.js`, install augmentations by hand, `start.js`).
 - **Also tested in the game:** `infiltrate.js` (ranking output) and `backdoors.js`.
 - **Tested in the game:** `fcc.js`, `darkweb.js`, `infiltrate.js games`, `ram.js`, `dnet.js` with `scout spread` and `caches` (solvers `ZeroLogon`, `DeskMemo_3.1`, `CloudBlare(tm)`, `FreshInstall_1.0`, `Factori-Os`), the password port collector, the claim port (mostly).
-- **Included but not yet seen in the game:** the `OctantVoxel` and `PHP 5.4` solvers. `OpenWebAccessPoint` and `AccountsManager_4.2` servers have no solver yet (planned for 1.4.0).
-- **Known behaviour:** Darknet servers move and the network regenerates, so a login can fail with "Direct Connection Required" (run again), and scouts from an earlier run may still be running and print duplicates.
+- **Included but not yet seen in the game:** the `OctantVoxel` and `PHP 5.4` solvers, the `AccountsManager_4.2` solver and the stop-old-scouts check (1.4.0-beta.1). `OpenWebAccessPoint` and `DeepGreen` servers have no solver yet.
+- **Known behaviour:** Darknet servers move and the network regenerates, so a login can fail with "Direct Connection Required" (run again), and a pass stops scouts left over from earlier passes (1.4.0).
 - **Not yet run in the game:** `hacknet.js` and the `install` / `bitnode` modes of `reset.js` (they need Source-File 4). They pass a syntax check only.
 - **`phase3.js` does not exist yet.** It is planned for the end game once Source-File 4 is owned.
 - **Needs verification** (also marked inside `Config.json`):

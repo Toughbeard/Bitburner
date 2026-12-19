@@ -8,8 +8,15 @@ The current version is also stored in `Config.json` (`"version"`), so the game s
 
 ## [Unreleased] (planned for 1.4.0)
 
-- `dnet-solvers.js`: solver for `AccountsManager_4.2` ("The password is a number between 0 and 100": try the numbers in that range). `OpenWebAccessPoint` still needs a look at the server's logs.
-- Scouts: stop scouts from an earlier run when a new run starts, so old scouts cannot cause duplicate output.
+- `DeepGreen` ("Only a true master may pass") and `OpenWebAccessPoint` have no solver yet; both need a look at the server's data or logs first (`run dnet.js scout spread logs`).
+
+## [1.4.0-beta.1] - 2026-12-19
+
+### Added
+- `dnet-solvers.js`: solver for `AccountsManager_4.2` ("The password is a number between 0 and 100": tries the numbers in that range, zero-padded to the announced length). Seen on `metacorp`.
+
+### Changed
+- Scouts of an older pass stop on their own. Every `dnet.js` pass gets an id (`startPass`), the claim port stores it, and a scout with an older id claims nothing and exits. This ends the duplicate output caused by scouts left over from earlier runs.
 
 ## [1.3.0] - 2026-12-19
 

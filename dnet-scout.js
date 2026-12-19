@@ -3,15 +3,16 @@
 // Started for you by "run dnet.js scout"; you never need to start it by hand.
 // Why it is a separate script: only scripts running ON a server can see that server's neighbours (the game only lets
 // ns.dnet reach directly connected servers). It imports only dnet-solvers.js, which dnet.js copies along with it.
-// args[0] = JSON text: { logs: true/false, depth: how many more hops it may spread, visited: servers already scouted, caches: true/false }
+// args[0] = JSON text: { logs: true/false, depth: how many more hops it may spread, visited: servers already scouted, caches: true/false, passId: id of the pass that started it }
 // Passwords it finds are sent to dnet.js through a game port (PASSWORD_PORT), and with caches=true it opens the .cache files on its own server.
 
-import { solve, claim, PASSWORD_PORT } from "dnet-solvers.js"
+import { solve, claim, isCurrentPass, PASSWORD_PORT } from "dnet-solvers.js"
 
 const FILES = ["dnet-scout.js", "dnet-solvers.js"] // what a server needs to run a scout
 
 export async function main(ns) {
   const opt = JSON.parse(ns.args[0] || "{}")
+  if (!isCurrentPass(ns, opt.passId)) return // a newer pass has started: this scout is out of date, stop quietly
   const depth = opt.depth || 0 // 0 = report only, do not spread
   const visited = opt.visited || [] // servers a scout already ran on, so scouts never bounce back and forth
   const here = ns.getHostname() // the darknet server this copy runs on
@@ -27,7 +28,7 @@ export async function main(ns) {
   ns.tprint(`[scout on ${here}] ${neighbours.length} neighbour(s): ${neighbours.join(", ") || "none"}`)
 
   for (const host of neighbours) {
-    if (!claim(ns, host)) continue // another scout already looked at this server in this run: skip it, no duplicate lines
+    if (!claim(ns, host, opt.passId)) continue // another scout already looked at this server in this run: skip it, no duplicate lines
     const d = ns.dnet.getServerDetails(host)
     if (!d.isOnline) { ns.tprint(`  ${host}: offline`); continue } // gone for now
     ns.tprint(`  ${host}: model ${d.modelId}, depth ${d.depth}, password ${d.passwordFormat} x${d.passwordLength}, charisma needed ${d.requiredCharismaSkill}` + (d.isStationary ? ", stationary" : ""))
@@ -38,7 +39,7 @@ export async function main(ns) {
       ns.port.write(PASSWORD_PORT, JSON.stringify({ host, password: found, model: d.modelId })) // dnet.js saves it to the password file
       // spread: copy the scout onto this server and run it there, unless it has been scouted or we are out of hops
       if (depth > 0 && !visited.includes(host) && ns.scp(FILES, host)) {
-        const next = JSON.stringify({ logs: opt.logs, caches: opt.caches, depth: depth - 1, visited: [...visited, here, host] })
+        const next = JSON.stringify({ logs: opt.logs, caches: opt.caches, passId: opt.passId, depth: depth - 1, visited: [...visited, here, host] })
         const pid = ns.exec("dnet-scout.js", host, { preventDuplicates: true }, next) // 0 = did not start
         ns.tprint(pid ? `      scout started on ${host}` : `      scout did not start on ${host} (not enough RAM or blocked RAM there?)`)
       }

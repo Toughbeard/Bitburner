@@ -18,24 +18,38 @@
 // DEFAULTS belongs to the "It's still the default" hints; COMMON and DOGS are kept for models we have not met yet.
 // The game port the scouts report passwords on; dnet.js reads it and saves the passwords to a file (scouts cannot write to home).
 export const PASSWORD_PORT = 2600
-// Second game port: the servers already looked at in this run. Scouts run in parallel and cannot see each other, so before
-// looking at a server a scout "claims" it here; if someone else claimed it first, the scout skips it. One message (a JSON
-// list) is read, changed and written back in one go; scripts never run in the middle of each other's synchronous code, so
-// two scouts cannot both claim the same server.
+// Second game port: the servers already looked at in this pass. Scouts run in parallel and cannot see each other, so before
+// looking at a server a scout "claims" it here; if someone else claimed it first, the scout skips it. The message is a JSON
+// object { id, hosts }: id identifies the pass (dnet.js makes a new one at the start of every pass), hosts is the claimed list.
+// A scout from an OLDER pass sees a different id, claims nothing and stops, so old scouts cannot cause duplicate output.
+// One message is read, changed and written back in one go; scripts never run in the middle of each other's synchronous
+// code, so two scouts cannot both claim the same server.
 export const CLAIM_PORT = 2601
 
-// Returns true if this call is the first to claim the server.
-export function claim(ns, host) {
-  const claimed = ns.port.isEmpty(CLAIM_PORT) ? [] : JSON.parse(ns.port.read(CLAIM_PORT))
-  const fresh = !claimed.includes(host)
-  if (fresh) claimed.push(host)
-  ns.port.write(CLAIM_PORT, JSON.stringify(claimed))
+// Starts a new pass: forgets all claims and returns the new pass id.
+export function startPass(ns) {
+  while (!ns.port.isEmpty(CLAIM_PORT)) ns.port.read(CLAIM_PORT) // throw away the old state
+  const id = Date.now()
+  ns.port.write(CLAIM_PORT, JSON.stringify({ id, hosts: [] }))
+  return id
+}
+
+// Returns true if this call is the first to claim the server in the pass with this id.
+export function claim(ns, host, passId) {
+  const state = ns.port.isEmpty(CLAIM_PORT) ? { id: passId, hosts: [] } : JSON.parse(ns.port.read(CLAIM_PORT))
+  const current = state.id === passId // false: a newer pass has started, this scout is out of date
+  const fresh = current && !state.hosts.includes(host)
+  if (fresh) state.hosts.push(host)
+  ns.port.write(CLAIM_PORT, JSON.stringify(state))
   return fresh
 }
 
-// Forgets all claims (dnet.js does this at the start of every pass).
-export function resetClaims(ns) {
-  while (!ns.port.isEmpty(CLAIM_PORT)) ns.port.read(CLAIM_PORT)
+// True while the pass with this id is the latest one (scouts check this before they start work).
+export function isCurrentPass(ns, passId) {
+  if (ns.port.isEmpty(CLAIM_PORT)) return true
+  const state = JSON.parse(ns.port.read(CLAIM_PORT))
+  ns.port.write(CLAIM_PORT, JSON.stringify(state)) // put it back untouched
+  return state.id === passId
 }
 
 // Every distinct ordering of the items, as strings: ["7","7","8"] gives "778", "787", "877".
@@ -124,6 +138,21 @@ const SOLVERS = {
     const digits = String(d.data || "").replace(/\D/g, "").split("")
     if (!digits.length || digits.length > 7) return undefined // nothing to work with, or too many orderings
     return tryEach(ns, host, orderings(digits))
+  },
+
+  // Seen: hint "The password is a number between 0 and 100" on a numeric 2-digit server. We try every number in that range
+  // that fits the announced length, zero-padded: "00", "01", ... "99" (100 has 3 digits, so it is skipped).
+  "AccountsManager_4.2": (ns, host, d) => {
+    const m = /between (\d+) and (\d+)/i.exec(d.passwordHint || "")
+    if (!m) return undefined // hint not understood
+    const lo = Number(m[1])
+    const hi = Math.min(Number(m[2]), lo + 5000) // 5000 = safety limit on the number of tries
+    const candidates = []
+    for (let v = lo; v <= hi; v++) {
+      const text = String(v).padStart(d.passwordLength, "0")
+      if (text.length === d.passwordLength) candidates.push(text)
+    }
+    return tryEach(ns, host, candidates)
   },
 }
 

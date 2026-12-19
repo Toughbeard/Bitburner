@@ -7,7 +7,7 @@
     "Anything marked NEEDS VERIFICATION is not confirmed against the official docs: check it in the game before you trust it."
   ],
 
-  "version": "1.3.0",
+  "version": "1.4.0-beta.1",
 
   "_needsVerification": [
     "stock item costs, program prices, create levels and the TOR cost were checked against the v3.0.2 source on 2026-12-16. Still from memory: the augmentation hints in the programs table.",

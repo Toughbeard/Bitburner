@@ -21,7 +21,7 @@
 //        run dnet.js --help
 import { loadConfig } from "config.js"
 import { wantsHelp, printHelp } from "help.js"
-import { solve, claim, resetClaims, PASSWORD_PORT } from "dnet-solvers.js"
+import { solve, claim, startPass, PASSWORD_PORT } from "dnet-solvers.js"
 
 const SCOUT_FILES = ["dnet-scout.js", "dnet-solvers.js"] // what a darknet server needs to run a scout
 
@@ -94,7 +94,7 @@ function drainPasswords(ns, loadPasswords, savePasswords) {
 function startScout(ns, host, here, opts) {
   if (!SCOUT_FILES.every(f => ns.fileExists(f, "home"))) return ns.tprint("    dnet-scout.js or dnet-solvers.js is missing on home")
   if (!ns.scp(SCOUT_FILES, host)) return ns.tprint("    could not copy the scout files to " + host)
-  const arg = JSON.stringify({ logs: opts.logs, caches: opts.caches, depth: opts.depth, visited: [here, host] })
+  const arg = JSON.stringify({ logs: opts.logs, caches: opts.caches, passId: opts.passId, depth: opts.depth, visited: [here, host] })
   const pid = ns.exec("dnet-scout.js", host, { preventDuplicates: true }, arg) // 0 = did not start
   ns.tprint(pid ? `    scout started on ${host}` : `    scout did not start on ${host} (already running, or not enough RAM there?)`)
 }
@@ -105,12 +105,12 @@ async function pass(ns, cfg, here, opts, loadPasswords, savePasswords) {
   if (!neighbours.length)
     return ns.tprint(`no darknet servers are connected to ${here}. The entry point is the server named "darkweb", reached from home once you own the TOR router and DarkscapeNavigator.exe.`)
 
-  resetClaims(ns) // a new pass starts with no server claimed
+  opts.passId = startPass(ns) // a new pass: no server claimed, and scouts of older passes stop
   const passwords = loadPasswords()
   ns.tprint(`${neighbours.length} darknet server(s) connected to ${here}: ${neighbours.join(", ")}`)
 
   for (const host of neighbours) {
-    claim(ns, host) // tell the scouts this server is handled here, so they skip it
+    claim(ns, host, opts.passId) // tell the scouts this server is handled here, so they skip it
     const d = ns.dnet.getServerDetails(host)
     if (!d.isOnline) { ns.tprint(`${host}: offline`); continue } // gone for now; a new server may take the name later
     ns.tprint(`${host}: model ${d.modelId}, depth ${d.depth}, password ${d.passwordFormat} x${d.passwordLength}, charisma needed ${d.requiredCharismaSkill}` + (d.isStationary ? ", stationary" : ""))
